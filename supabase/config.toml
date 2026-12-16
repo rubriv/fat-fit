@@ -1,0 +1,11 @@
+# Minimal Supabase CLI config. `supabase init` / `supabase link` fill in the rest.
+project_id = "fatfit"
+
+[api]
+# `app` holds the RPCs (create_business, receive_purchase, produce_order, ...)
+schemas = ["public", "graphql_public", "app"]
+extra_search_path = ["public", "extensions"]
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]

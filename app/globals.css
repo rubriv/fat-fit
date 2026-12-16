@@ -1,26 +1,62 @@
 @import "tailwindcss";
 
+/* FatFit — warm artisan palette (cream, beige, cocoa, caramel) */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --radius: 0.875rem;
+  --background: #fbf6ee;      /* cream */
+  --foreground: #3b2a1e;      /* dark cocoa */
+  --card: #fffdf9;
+  --card-foreground: #3b2a1e;
+  --primary: #6b4226;         /* cocoa */
+  --primary-foreground: #fffaf2;
+  --secondary: #efe3d1;       /* beige */
+  --secondary-foreground: #5a3a22;
+  --accent: #f4e9da;
+  --accent-foreground: #4a2f1c;
+  --caramel: #c8873a;
+  --muted: #f1e8dc;
+  --muted-foreground: #7d6a5a;
+  --border: #e6d8c5;
+  --input: #dccbb5;
+  --ring: #c8873a;
+  --destructive: #b4432f;
+  --sidebar: #f6eddf;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-caramel: var(--caramel);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-sidebar: var(--sidebar);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+  --radius-lg: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * { @apply border-border; }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-inter), system-ui, sans-serif;
+    -webkit-tap-highlight-color: transparent;
   }
+  .font-display { font-family: var(--font-fraunces), Georgia, serif; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+/* iPhone safe areas for the standalone PWA */
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
