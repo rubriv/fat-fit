@@ -13,9 +13,10 @@ Every push to `main` deploys; CI (lint, types, unit, SQL, integration isolation,
 4. **Auth → URL configuration**
    - Site URL: `https://<prod-domain>`
    - Redirect URLs: `https://<prod-domain>/auth/callback`, `https://*-<team>.vercel.app/auth/callback` (previews), `http://localhost:3000/auth/callback`.
-   - Email confirmation stays **on** in production.
-5. **Storage**: migration 0008 creates the private buckets `product-images`, `receipts` and `invoices` with size/MIME limits and tenant-folder policies. Nothing is public.
-6. **Backups**: enable daily backups (Pro plan) or schedule `pg_dump` before any risky migration.
+   - **Public sign-up is off** (Authentication → Sign In / Providers → "Allow new users to sign up" disabled). The app has no sign-up page.
+5. **Adding a user** (owner only): Authentication → Users → *Add user* → *Create new user*, with email + password and **Auto Confirm User** checked (no email is sent). The person signs in at `/login`; on first sign-in they create their business (onboarding). Equivalent SQL-free alternative: the Auth admin API with the service-role key, from your own machine only.
+6. **Storage**: migration 0008 creates the private buckets `product-images`, `receipts` and `invoices` with size/MIME limits and tenant-folder policies. Nothing is public.
+7. **Backups**: enable daily backups (Pro plan) or schedule `pg_dump` before any risky migration.
 
 ## 2. Vercel
 1. Import the GitHub repo; Framework Preset **Next.js** (an "Other" preset serves 404s).

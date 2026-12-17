@@ -34,7 +34,7 @@ npm run test:e2e            # Playwright against the local stack
 5. `cp .env.example .env.local` and fill `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 6. `npm install && npm run dev`.
 
-The Supabase **service-role key is never used by the app**.
+The Supabase **service-role key is never used by the app**. There is no public sign-up: users are created by the owner in Supabase (see [DEPLOY](docs/DEPLOY.md#1-supabase)). Tests create local users through the Auth admin API of the local stack.
 
 ## Scripts
 | Command | What it does |

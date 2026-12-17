@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { signUpWithBusiness } from "./helpers";
 
-test("sign up, create business, edit settings, sign out and back in", async ({ page }) => {
+test("new user creates business, edit settings, sign out and back in", async ({ page }) => {
   const { email } = await signUpWithBusiness(page, "Panadería Uno");
   await expect(page.getByText("Panadería Uno").filter({ visible: true }).first()).toBeVisible();
 
@@ -52,4 +52,12 @@ test("protected pages and exports require a session", async ({ request }) => {
     expect([302, 303, 307, 308], url).toContain(res.status());
     expect(res.headers()["location"], url).toContain("/login");
   }
+});
+
+test("there is no public sign-up page", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("link", { name: "Crear cuenta" })).toHaveCount(0);
+  await page.goto("/signup");
+  await expect(page).toHaveURL(/\/login/); // protected route, no page behind it
+  await expect(page.getByRole("button", { name: "Crear cuenta" })).toHaveCount(0);
 });

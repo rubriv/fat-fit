@@ -92,3 +92,6 @@ Nothing financial or inventory-related is physically deleted. Catalog records ar
 - Sales are counted on delivery date; "cobrado" is counted on payment date. They can differ (deposits, credit).
 - A payment can't exceed the order balance; payments and expenses are voided with a reason, never deleted.
 - Order-level discounts are spread across products by revenue share in the "sales by product" report.
+
+## Access
+- No public sign-up (decided by the owner, 2026-12-17). Users are created in Supabase Auth by the owner; each signs in and creates or joins a business.

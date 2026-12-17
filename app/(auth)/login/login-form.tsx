@@ -1,7 +1,6 @@
 "use client";
 
 import { useFormAction } from "@/components/shared/use-form-action";
-import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -25,10 +24,7 @@ export function LoginForm({ next }: { next?: string }) {
       </div>
       <FormMessage state={state} />
       <SubmitButton pending={pending} className="w-full" pendingText="Entrando…">Entrar</SubmitButton>
-      <p className="text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta?{" "}
-        <Link href="/signup" className="font-medium text-primary underline-offset-4 hover:underline">Crear cuenta</Link>
-      </p>
+      <p className="text-center text-sm text-muted-foreground">¿No tienes cuenta? Pídele acceso al administrador del negocio.</p>
     </form>
   );
 }

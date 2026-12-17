@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/types/database";
+import { TEST_PASSWORD, createTestUser } from "../support/admin-users";
 
 function env() {
   const vars: Record<string, string> = { ...process.env } as Record<string, string>;
@@ -35,8 +36,8 @@ type Client = SupabaseClient<Database>;
 
 async function user(name: string) {
   const client: Client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const email = `iso-${name}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-  const { error } = await client.auth.signUp({ email, password: "Secreta123!", options: { data: { full_name: name } } });
+  const email = await createTestUser(name);
+  const { error } = await client.auth.signInWithPassword({ email, password: TEST_PASSWORD });
   if (error) throw error;
   const { data: bid, error: e2 } = await client.schema("app").rpc("create_business", { p_name: `Negocio ${name}` });
   if (e2 || !bid) throw e2 ?? new Error("no business");
@@ -134,6 +135,12 @@ describe.skipIf(!url || !key)("tenant isolation (real Supabase)", () => {
     await a.client.storage.from("receipts").remove([file()]);
     const still = await a.client.storage.from("receipts").download(file());
     expect(still.error).toBeNull();
+  });
+
+  it("public sign-up is disabled", async () => {
+    const anon = createClient<Database>(url, key, { auth: { persistSession: false } });
+    const { error } = await anon.auth.signUp({ email: `nope-${Date.now()}@example.com`, password: TEST_PASSWORD });
+    expect(error?.message ?? "").toMatch(/signups not allowed|disabled/i);
   });
 
   it("anonymous visitors see nothing", async () => {
