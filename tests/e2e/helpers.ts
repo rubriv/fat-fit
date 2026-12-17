@@ -39,3 +39,52 @@ export async function createSupplierWithPresentation(page: Page, supplier: strin
   await dlg.getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByText("Presentación agregada.")).toBeVisible();
 }
+
+/**
+ * A bakery ready to sell: Harina ($30/kg, 3 kg in stock), product "Galleta"
+ * with variant "Caja de 6" ($120) and an active recipe (12 cookies = 600 g harina).
+ */
+export async function setupBakery(page: Page) {
+  await signUpWithBusiness(page);
+  await createIngredient(page, "Harina", "g");
+  await createSupplierWithPresentation(page, "Molino", "Harina", "Bulto 1 kg", "1", "kg", "30");
+
+  await page.goto("/products/new");
+  await page.getByLabel("Nombre del producto").fill("Galleta");
+  await page.getByRole("button", { name: "Crear producto" }).click();
+  await expect(page).toHaveURL(/\/products\/[0-9a-f-]{36}$/);
+  const productUrl = page.url();
+  await page.getByRole("button", { name: "Agregar presentación" }).click();
+  const dlg = page.getByRole("dialog");
+  await dlg.getByLabel("Nombre").fill("Caja de 6");
+  await dlg.getByLabel(/Piezas/).fill("6");
+  await dlg.getByLabel("Precio de venta").fill("120");
+  await dlg.getByRole("button", { name: "Crear presentación" }).click();
+  await expect(dlg).toBeHidden();
+
+  await page.goto(`${productUrl}/recipe`);
+  await page.getByLabel(/Rinde/).fill("12");
+  await page.getByRole("button", { name: "Empezar receta" }).click();
+  await expect(page.getByText("Borrador · v1")).toBeVisible();
+  await page.getByLabel("Ingrediente", { exact: true }).selectOption({ label: "Harina" });
+  await page.getByLabel("Cantidad", { exact: true }).fill("600");
+  await page.getByRole("button", { name: "Agregar", exact: true }).click();
+  await expect(page.getByText("Ingrediente agregado.")).toBeVisible();
+  await page.getByRole("button", { name: "Activar versión" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Activar" }).click();
+  await expect(page.getByText("Receta activa · v1")).toBeVisible();
+
+  await page.goto("/purchases/new");
+  await page.getByLabel("Proveedor").selectOption({ label: "Molino" });
+  await page.getByRole("button", { name: "Crear compra" }).click();
+  await expect(page).toHaveURL(/\/purchases\/[0-9a-f-]{36}$/);
+  const add = page.getByRole("form", { name: "Agregar a la compra" });
+  await add.getByLabel("Qué compraste").selectOption({ label: "Harina · Bulto 1 kg" });
+  await add.getByLabel("Paquetes").fill("3");
+  await add.getByRole("button", { name: "Agregar" }).click();
+  await expect(page.getByText("Agregado a la compra.")).toBeVisible();
+  await page.getByRole("button", { name: "Recibir compra" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Recibir" }).click();
+  await expect(page.getByText(/^Recibida el/)).toBeVisible();
+  return { productUrl };
+}

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ReasonDialog } from "@/components/shared/reason-dialog";
 import { UNIT_LABELS, compatibleUnits, type Unit } from "@/lib/domain/units";
 import { formatMoney } from "@/lib/domain/money";
 import { lineTotals } from "@/lib/domain/purchases";
@@ -199,26 +199,13 @@ export function AddPurchaseItemForm({ purchaseId, offers, ingredients, currency 
 }
 
 export function CancelPurchaseDialog({ purchaseId }: { purchaseId: string }) {
-  const [open, setOpen] = useState(false);
-  const [state, form, pending] = useFormAction(cancelPurchase.bind(null, purchaseId), { onSuccess: () => setOpen(false) });
-  useFormToast(state);
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button variant="outline">Cancelar compra</Button>
-      </DialogTrigger>
-      <DialogContent>
-        <DialogTitle>¿Cancelar esta compra?</DialogTitle>
-        <DialogDescription>No afecta el inventario porque aún no se recibió. Queda en el historial como cancelada.</DialogDescription>
-        <form {...form} className="grid gap-4" noValidate>
-          <div className="space-y-1.5">
-            <Label htmlFor="cancel-reason">Motivo</Label>
-            <Textarea id="cancel-reason" name="reason" rows={2} autoFocus />
-            <FieldError errors={state?.fieldErrors?.reason} />
-          </div>
-          <SubmitButton pending={pending}>Cancelar compra</SubmitButton>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <ReasonDialog
+      action={cancelPurchase.bind(null, purchaseId)}
+      trigger="Cancelar compra"
+      title="¿Cancelar esta compra?"
+      description="No afecta el inventario porque aún no se recibió. Queda en el historial como cancelada."
+      submitLabel="Cancelar compra"
+    />
   );
 }

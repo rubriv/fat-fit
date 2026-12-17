@@ -83,3 +83,7 @@ Nothing financial or inventory-related is physically deleted. Catalog records ar
 | "Purchase status" values undefined | — | pending / received / cancelled. |
 | Delivered orders cancellation | Not specified. | Not allowed in MVP. |
 | Expired stock | FEFO alone would consume expired lots. | Expired lots skipped; explicit waste. |
+
+## Added in Phase 6
+- An advance batch can be voided (with a reason) only if none of its units left finished-goods stock; ingredients are returned through reversal movements.
+- After an order is produced, its customer and discount are fixed; delivery date and notes can still change.

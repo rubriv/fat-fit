@@ -6,6 +6,7 @@ type DbError = { message?: string; code?: string; hint?: string | null; details?
 const BY_HINT: Record<string, string> = {
   INSUFFICIENT_STOCK: "No hay suficiente inventario para completar la operación.",
   NO_ACTIVE_RECIPE: "El producto no tiene una receta activa.",
+  BATCH_ALREADY_USED: "Ya se usaron piezas de esta tanda; no se puede anular.",
   DECISION_REQUIRED_INGREDIENTS: "Indica si quieres regresar los ingredientes al inventario.",
   DECISION_REQUIRED_FINISHED_GOODS: "Indica si quieres regresar las piezas al inventario de producto terminado.",
 };
@@ -20,6 +21,10 @@ const BY_CODE: Record<string, string> = {
 
 export function toUserMessage(error: DbError | null | undefined, fallback = "Ocurrió un error. Intenta de nuevo."): string {
   if (!error) return fallback;
+  if (error.hint === "INSUFFICIENT_STOCK") {
+    const name = /Insufficient stock for "([^"]+)"/.exec(error.message ?? "")?.[1];
+    if (name) return `No alcanza el inventario de ${name}.`;
+  }
   if (error.hint && BY_HINT[error.hint]) return BY_HINT[error.hint];
   if (error.code && BY_CODE[error.code]) return BY_CODE[error.code];
   return fallback;

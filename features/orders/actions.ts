@@ -1,0 +1,122 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { requireTenant } from "@/lib/tenant";
+import { toUserMessage } from "@/lib/errors";
+import { formToObject, invalid } from "@/lib/action-result";
+import { zonedInputToIso } from "@/lib/domain/dates";
+import type { TablesInsert } from "@/types/database";
+import type { FormState } from "@/components/shared/form-message";
+import { cancelOrderSchema, orderHeaderSchema, orderItemSchema, orderLateHeaderSchema } from "./schemas";
+
+const uuid = z.uuid();
+
+function orderError(error: { code?: string; message?: string; hint?: string | null } | null, fallback: string) {
+  if (error?.message?.includes("use the order edit flow") || error?.message?.includes("can no longer change")) return "El pedido ya se produjo; esto ya no se puede cambiar.";
+  if (error?.message?.includes("no items")) return "Agrega al menos un producto al pedido.";
+  if (error?.message?.includes("Delivered orders cannot be cancelled")) return "Un pedido entregado no se puede cancelar.";
+  if (error?.message?.includes("Only produced orders can be delivered")) return "Primero marca el pedido como producido.";
+  return toUserMessage(error, fallback);
+}
+
+function refresh(id: string) {
+  revalidatePath(`/orders/${id}`);
+  revalidatePath("/orders");
+  revalidatePath("/dashboard");
+}
+
+export async function createOrder(_prev: FormState, formData: FormData): Promise<FormState> {
+  const { business } = await requireTenant();
+  const parsed = orderHeaderSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("orders")
+    // order_number is assigned by a trigger (and clients may not write it)
+    .insert({ business_id: business.id, customer_id: d.customer_id, discount: d.discount, notes: d.notes, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null } as TablesInsert<"orders">)
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, message: orderError(error, "No se pudo crear el pedido.") };
+  revalidatePath("/orders");
+  redirect(`/orders/${data.id}`);
+}
+
+export async function updateOrder(id: string, late: boolean, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { business } = await requireTenant();
+  const parsed = (late ? orderLateHeaderSchema : orderHeaderSchema).safeParse(formToObject(formData));
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data as { delivery_at: string | null; notes: string | null; customer_id?: string | null; discount?: number };
+  const supabase = await createClient();
+  const patch = { ...d, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null };
+  const { data, error } = await supabase.from("orders").update(patch).eq("id", id).eq("business_id", business.id).select("id");
+  if (error || !data?.length) return { ok: false, message: orderError(error, "No se pudo guardar el pedido.") };
+  refresh(id);
+  return { ok: true, message: "Pedido guardado." };
+}
+
+export async function addOrderItem(orderId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { business } = await requireTenant();
+  const parsed = orderItemSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return invalid(parsed.error);
+  const supabase = await createClient();
+  // product_id and units_per_variant are copied from the variant by a trigger
+  const { error } = await supabase.from("order_items").insert({ ...parsed.data, order_id: orderId, business_id: business.id } as TablesInsert<"order_items">);
+  if (error) return { ok: false, message: orderError(error, "No se pudo agregar.") };
+  refresh(orderId);
+  return { ok: true, message: "Agregado al pedido." };
+}
+
+export async function removeOrderItem(orderId: string, itemId: string): Promise<FormState> {
+  const { business } = await requireTenant();
+  if (!uuid.safeParse(itemId).success) return { ok: false, message: "Partida no válida." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("order_items").delete().eq("id", itemId).eq("business_id", business.id).select("id");
+  if (error || !data?.length) return { ok: false, message: orderError(error, "No se pudo quitar.") };
+  refresh(orderId);
+  return { ok: true, message: "Quitado del pedido." };
+}
+
+export async function produceOrder(orderId: string, useStock: boolean): Promise<FormState> {
+  await requireTenant();
+  const supabase = await createClient();
+  const { error } = await supabase.schema("app").rpc("produce_order", { p_order: orderId, p_use_stock: useStock });
+  if (error) return { ok: false, message: orderError(error, "No se pudo producir el pedido.") };
+  refresh(orderId);
+  revalidatePath("/production");
+  revalidatePath("/inventory");
+  return { ok: true, message: "Pedido producido. El inventario se descontó." };
+}
+
+export async function deliverOrder(orderId: string): Promise<FormState> {
+  await requireTenant();
+  const supabase = await createClient();
+  const { error } = await supabase.schema("app").rpc("deliver_order", { p_order: orderId });
+  if (error) return { ok: false, message: orderError(error, "No se pudo marcar como entregado.") };
+  refresh(orderId);
+  return { ok: true, message: "Pedido entregado." };
+}
+
+export async function cancelOrder(orderId: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  await requireTenant();
+  const parsed = cancelOrderSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return invalid(parsed.error);
+  const d = parsed.data;
+  const supabase = await createClient();
+  const { error } = await supabase.schema("app").rpc("cancel_order", {
+    p_order: orderId,
+    p_reason: d.reason,
+    ...(d.return_ingredients !== null ? { p_return_ingredients: d.return_ingredients } : {}),
+    ...(d.return_finished_goods !== null ? { p_return_finished_goods: d.return_finished_goods } : {}),
+  });
+  if (error?.hint === "DECISION_REQUIRED_INGREDIENTS") return { ok: false, fieldErrors: { return_ingredients: ["Elige qué hacer con los ingredientes"] } };
+  if (error?.hint === "DECISION_REQUIRED_FINISHED_GOODS") return { ok: false, fieldErrors: { return_finished_goods: ["Elige qué hacer con las piezas"] } };
+  if (error) return { ok: false, message: orderError(error, "No se pudo cancelar el pedido.") };
+  refresh(orderId);
+  revalidatePath("/inventory");
+  revalidatePath("/production");
+  return { ok: true, message: "Pedido cancelado." };
+}

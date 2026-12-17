@@ -108,6 +108,13 @@ select app.produce_batch(:'prod', 24) as batch1 \gset
 select t.ok((select quantity from finished_goods_stock where product_id = :'prod') = 24, 'advance batch put 24 cookies in finished stock');
 select t.ok((select quantity from ingredient_stock where ingredient_id = :'harina') = 3500, 'advance batch consumed 500 g harina');
 select t.ok((select round(unit_cost, 4) from production_batches where id = :'batch1') = round((500*0.03 + 250*0.2 + 200*0.19)/24.0, 4), 'batch unit cost from lot costs');
+-- 0011: void an advance batch recorded by mistake
+select app.produce_batch(:'prod', 2) as batch_x \gset
+select t.fails(format($$select app.void_batch(%L, '')$$, :'batch_x'), 'voiding needs a reason', 'reason');
+select app.void_batch(:'batch_x', 'capturé de más');
+select app.void_batch(:'batch_x', 'otra vez');
+select t.ok((select quantity from finished_goods_stock where product_id = :'prod') = 24 and (select quantity from ingredient_stock where ingredient_id = :'harina') = 3500, 'voided batch returned ingredients and removed its units');
+select t.ok((select status::text from production_batches where id = :'batch_x') = 'voided', 'batch marked voided, not deleted');
 
 -- order 1: 3 boxes of 12 = 36 cookies -> 24 from stock + 12 produced
 insert into customers (business_id, name) values (:'bid', 'Cliente 1') returning id as cust \gset
@@ -122,6 +129,10 @@ select t.ok((select quantity from ingredient_stock where ingredient_id = :'harin
 select t.ok((select quantity from ingredient_stock where ingredient_id = :'caja') = 7, 'packaging consumed: 3 boxes');
 select t.ok((select cost_snapshot from order_items where order_id = :'o1') > 0, 'cost snapshot stored on item');
 select t.fails(format($$update order_items set quantity = 10 where order_id = %L$$, :'o1'), 'produced order items cannot be edited directly', 'use the order edit flow');
+select t.fails(format($$select app.void_batch(%L, 'x')$$, :'batch1'), 'batch whose units were sold cannot be voided', 'already used');
+select t.fails(format($$update orders set discount = 50 where id = %L$$, :'o1'), 'produced order discount locked', 'can no longer change');
+update orders set notes = 'tocar timbre' where id = :'o1';
+select t.ok((select notes from orders where id = :'o1') = 'tocar timbre', 'produced order notes still editable');
 
 -- payments independent from status
 insert into payments (business_id, order_id, amount, method) values (:'bid', :'o1', 300, 'cash');
@@ -135,7 +146,7 @@ select app.cancel_order(:'o1', 'again', true, true);
 select t.ok((select quantity from ingredient_stock where ingredient_id = :'harina') = 3500, 'ingredients of order batch returned (not those of advance batch)');
 select t.ok((select quantity from ingredient_stock where ingredient_id = :'caja') = 10, 'packaging returned');
 select t.ok((select quantity from finished_goods_stock where product_id = :'prod') = 24, 'finished goods from stock returned to stock');
-select t.ok((select count(*) from inventory_movements where movement_type = 'reversal') = 4, 'one reversal per original movement (no duplicates)');
+select t.ok((select count(*) from inventory_movements where movement_type = 'reversal' and source_type = 'order_cancellation') = 4, 'one reversal per original movement (no duplicates)');
 
 -- order 2: produce, cancel keeping consumption
 insert into orders (business_id) values (:'bid') returning id as o2, order_number as o2n \gset

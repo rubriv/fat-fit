@@ -48,6 +48,9 @@ export type Database = {
                            },
 "record_inventory_adjustment":
 { Args: { "p_allow_negative"?: boolean,"p_expires"?: string,"p_ingredient": string,"p_lot"?: string,"p_qty": number,"p_reason": string,"p_type": Database["public"]['Enums']["inventory_movement_type"],"p_unit": Database["public"]['Enums']["unit"],"p_unit_cost"?: number }; Returns: string
+                           },
+"void_batch":
+{ Args: { "p_batch": string,"p_reason": string }; Returns: undefined
                            }
           }
           Enums: {

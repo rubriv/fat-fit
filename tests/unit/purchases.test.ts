@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lineTotals, purchaseTotals, receivedUnitCost } from "@/lib/domain/purchases";
-import { daysUntil, todayIn } from "@/lib/domain/dates";
+import { daysUntil, isoToZonedInput, todayIn, zonedInputToIso } from "@/lib/domain/dates";
 
 describe("purchase math", () => {
   it("computes line subtotal, tax and total like the database", () => {
@@ -32,5 +32,16 @@ describe("dates", () => {
   it("counts days until a date", () => {
     expect(daysUntil("2026-12-20", "2026-12-17")).toBe(3);
     expect(daysUntil("2026-12-15", "2026-12-17")).toBe(-2);
+  });
+});
+
+describe("zoned datetime inputs", () => {
+  it("round-trips a Mexico City wall time", () => {
+    const iso = zonedInputToIso("2026-12-20T15:00", "America/Mexico_City");
+    expect(iso).toBe("2026-12-20T21:00:00.000Z");
+    expect(isoToZonedInput(iso, "America/Mexico_City")).toBe("2026-12-20T15:00");
+  });
+  it("handles DST zones", () => {
+    expect(zonedInputToIso("2026-07-01T09:30", "America/Tijuana")).toBe("2026-07-01T16:30:00.000Z");
   });
 });

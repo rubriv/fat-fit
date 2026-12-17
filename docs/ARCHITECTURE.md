@@ -138,3 +138,9 @@ Warm artisan palette (cream `#FBF6EE`, beige `#EADBC8`, cocoa `#6B4226`, caramel
 - Receiving and cancelling go through `app.receive_purchase` / `app.cancel_purchase`; a received purchase is read-only and corrections are inventory movements.
 - `/inventory` reads `ingredient_stock` and `expiring_lots` (warning window `EXPIRY_WARNING_DAYS` = 7); `/inventory/[id]` shows lots, paginated movements and the adjustment form (`app.record_inventory_adjustment`, reason required).
 - `lib/domain/purchases.ts` mirrors the purchase_items generated columns and the receive cost formula for previews; `lib/domain/dates.ts` computes "today" in the business timezone.
+
+### Phase 6: production and orders
+- `/production`: GET preview (`?product=&qty=`, `app.preview_production`), then `app.produce_batch`; batch detail shows the recipe snapshot and real cost. `app.void_batch` (migration 0011) undoes an advance batch only while all its units are still in stock.
+- `/orders`: default filter "Por entregar" (pending + produced) sorted by delivery date. Order detail shows what producing needs (finished goods first, then ingredients and packaging), then `app.produce_order`, `app.deliver_order`, `app.cancel_order` (the cancel dialog asks the inventory decisions the RPC requires).
+- Migration 0011 also locks customer and discount once an order leaves `pending` (trigger `order_header_guard`).
+- Delivery times are entered in the business timezone (`zonedInputToIso` / `isoToZonedInput` in `lib/domain/dates.ts`).
