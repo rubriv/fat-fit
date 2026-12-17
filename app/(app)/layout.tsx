@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Cookie, LogOut } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
 import { signOut } from "@/app/(auth)/actions";
-import { BottomNav, SidebarNav } from "@/components/layout/nav-links";
+import { BottomNav, BottomNavView, SidebarNav, SidebarNavView } from "@/components/layout/nav-links";
 import { BusinessSwitcher } from "@/components/layout/business-switcher";
 import { Button } from "@/components/ui/button";
 import Loading from "./loading";
@@ -29,7 +29,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Switcher />
         </Suspense>
         <div className="flex-1 overflow-y-auto">
-          <SidebarNav />
+          <Suspense fallback={<SidebarNavView />}>
+            <SidebarNav />
+          </Suspense>
         </div>
         <form action={signOut}>
           <Button variant="ghost" className="w-full justify-start text-muted-foreground" type="submit">
@@ -51,7 +53,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={<Loading />}>{children}</Suspense>
         </main>
       </div>
-      <BottomNav />
+      <Suspense fallback={<BottomNavView />}>
+        <BottomNav />
+      </Suspense>
     </div>
   );
 }

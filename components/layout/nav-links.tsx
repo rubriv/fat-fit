@@ -11,7 +11,11 @@ function isActive(pathname: string, href: string) {
 }
 
 export function SidebarNav() {
-  const pathname = usePathname();
+  return <SidebarNavView pathname={usePathname()} />;
+}
+
+/** Static fallback (no active item) used while the URL is not known at prerender. */
+export function SidebarNavView({ pathname = "" }: { pathname?: string }) {
   return (
     <nav className="flex flex-col gap-0.5" aria-label="Principal">
       {NAV_ITEMS.map((item) => (
@@ -46,9 +50,12 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
 }
 
 export function BottomNav() {
-  const pathname = usePathname();
+  return <BottomNavView pathname={usePathname()} />;
+}
+
+export function BottomNavView({ pathname = "" }: { pathname?: string }) {
   const items = NAV_ITEMS.filter((i) => i.mobile);
-  const moreActive = !items.some((i) => isActive(pathname, i.href)) && pathname !== "/";
+  const moreActive = pathname !== "" && !items.some((i) => isActive(pathname, i.href)) && pathname !== "/";
   return (
     <nav
       aria-label="Principal"

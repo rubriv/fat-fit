@@ -10,3 +10,14 @@ describe("updateBusinessSchema", () => {
     expect(updateBusinessSchema.safeParse({ name: "x", timezone: "Europe/Madrid" }).success).toBe(false);
   });
 });
+
+import { decimal } from "@/lib/zod-helpers";
+describe("decimal", () => {
+  const d = decimal({ min: 0, label: "x" });
+  it("accepts comma decimals and rejects text", () => {
+    expect(d.parse("1,5")).toBe(1.5);
+    expect(d.safeParse("abc").error?.issues[0].message).toBe("Escribe un número válido");
+    expect(d.safeParse("").error?.issues[0].message).toBe("Este campo es obligatorio");
+    expect(d.safeParse("-1").error?.issues[0].message).toBe("No puede ser menor a 0");
+  });
+});

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { BarChart3, CheckCircle2, Circle } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
 import { PageHeader } from "@/components/layout/page-header";
@@ -25,6 +26,7 @@ const SETUP_STEPS = [
 
 export default async function DashboardPage() {
   const { business } = await requireTenant();
+  await connection(); // greeting depends on the current time
   return (
     <>
       <PageHeader title={greeting(business.timezone)} description={business.name} />
