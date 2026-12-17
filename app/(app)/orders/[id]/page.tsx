@@ -55,7 +55,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
       </Link>
       <PageHeader
         title={`Pedido #${order.order_number}`}
-        description={`${order.customer?.name ?? "Mostrador"} · ${order.delivery_at ? `entrega ${formatDateTime(order.delivery_at, tz)}` : "sin fecha de entrega"}`}
+        description={`${order.customer?.name ?? "Sin cliente"} · ${order.delivery_at ? `entrega ${formatDateTime(order.delivery_at, tz)}` : "sin fecha de entrega"}`}
         actions={<Badge variant={ORDER_STATUS_VARIANT[order.status]} className="text-sm">{ORDER_STATUS_LABEL[order.status]}</Badge>}
       />
       {order.status === "cancelled" ? (

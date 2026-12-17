@@ -27,9 +27,10 @@ function HeaderFields({ state, customers, defaults, late }: { state: ReturnType<
         <div className="space-y-1.5">
           <Label htmlFor="customer_id">Cliente</Label>
           <NativeSelect id="customer_id" name="customer_id" defaultValue={defaults.customer_id ?? ""}>
-            <option value="">Venta de mostrador (sin cliente)</option>
+            <option value="">Elige el cliente…</option>
             {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </NativeSelect>
+          <FieldError errors={state?.fieldErrors?.customer_id} />
         </div>
       )}
       <div className="space-y-1.5">

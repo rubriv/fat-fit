@@ -26,6 +26,10 @@ test("advance production, order from stock + production, deliver and cancel", as
 
   // order: 3 boxes of 6 = 18 cookies -> 10 from stock + 8 produced
   await page.goto("/orders/new");
+  await expect(page.getByLabel("Cliente").locator("option", { hasText: /mostrador/i })).toHaveCount(0);
+  await page.getByRole("button", { name: "Crear pedido" }).click();
+  await expect(page.getByText("Elige el cliente", { exact: true })).toBeVisible();
+  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
   await page.getByLabel("Entrega").fill("2030-01-15T16:30");
   await page.getByLabel("Notas").fill("Dedicatoria: Feliz cumple");
   await page.getByRole("button", { name: "Crear pedido" }).click();
@@ -64,6 +68,7 @@ test("advance production, order from stock + production, deliver and cancel", as
 
   // second order: produced then cancelled, ingredients go back
   await page.goto("/orders/new");
+  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   await page.getByRole("form", { name: "Agregar al pedido" }).getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });

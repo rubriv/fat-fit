@@ -10,6 +10,7 @@ test("payments, invoice tracking, expenses, reports and dashboard", async ({ pag
 
   // order of 2 boxes ($240): produce + deliver
   await page.goto("/orders/new");
+  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   const orderUrl = page.url();
@@ -88,7 +89,7 @@ test("payments, invoice tracking, expenses, reports and dashboard", async ({ pag
   expect(res.headers()["content-type"]).toContain("text/csv");
   const csv = await res.text();
   expect(csv).toContain("pedido,entregado,cliente,total,costo,utilidad");
-  expect(csv).toContain("Mostrador,240,18,222");
+  expect(csv).toContain("Cafetería Luna,240,18,222");
 
   await page.goto("/dashboard");
   await expect(page.getByTestId("d-sales-today")).toHaveText("$240.00");

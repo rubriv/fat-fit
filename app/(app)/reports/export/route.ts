@@ -19,13 +19,13 @@ export async function GET(request: NextRequest) {
       const s = await deliveredSales(business.id, period, tz);
       csv = toCsv(
         ["pedido", "entregado", "cliente", "total", "costo", "utilidad"],
-        s.orders.map((o) => [o.order_number, o.delivered_at ? local(o.delivered_at) : "", o.customer?.name ?? "Mostrador", o.total, o.cost, Math.round((o.total - o.cost) * 100) / 100]),
+        s.orders.map((o) => [o.order_number, o.delivered_at ? local(o.delivered_at) : "", o.customer?.name ?? "Sin cliente", o.total, o.cost, Math.round((o.total - o.cost) * 100) / 100]),
       );
       break;
     }
     case "payments": {
       const p = await paymentsIn(business.id, period, tz);
-      csv = toCsv(["fecha", "pedido", "cliente", "forma", "referencia", "monto"], p.rows.map((r) => [local(r.paid_at), r.order?.order_number, r.order?.customer?.name ?? "Mostrador", METHOD[r.method], r.reference, Number(r.amount)]));
+      csv = toCsv(["fecha", "pedido", "cliente", "forma", "referencia", "monto"], p.rows.map((r) => [local(r.paid_at), r.order?.order_number, r.order?.customer?.name ?? "Sin cliente", METHOD[r.method], r.reference, Number(r.amount)]));
       break;
     }
     case "expenses": {

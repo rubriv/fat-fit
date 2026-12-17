@@ -74,7 +74,7 @@ export default async function DashboardPage() {
                 <ul className="divide-y divide-border text-sm" aria-label="Por entregar">
                   {upcoming.map((o) => (
                     <li key={o.id} className="flex items-center justify-between gap-2 py-2">
-                      <Link className="hover:underline" href={`/orders/${o.id}`}>#{o.order_number} · {o.customer?.name ?? "Mostrador"}</Link>
+                      <Link className="hover:underline" href={`/orders/${o.id}`}>#{o.order_number} · {o.customer?.name ?? "Sin cliente"}</Link>
                       <span className="flex items-center gap-2">
                         <span className={o.delivery_at && o.delivery_at < now ? "font-medium text-destructive" : "text-muted-foreground"}>{formatDateTime(o.delivery_at, tz)}</span>
                         <Badge variant={ORDER_STATUS_VARIANT[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge>

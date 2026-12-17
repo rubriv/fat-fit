@@ -50,7 +50,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
               {rows.map((p) => (
                 <Link key={p.id} href={`/orders/${p.order?.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 hover:bg-accent/50">
                   <div className="min-w-0">
-                    <p className="truncate font-medium">Pedido #{p.order?.order_number} · {p.order?.customer?.name ?? "Mostrador"}</p>
+                    <p className="truncate font-medium">Pedido #{p.order?.order_number} · {p.order?.customer?.name ?? "Sin cliente"}</p>
                     <p className="text-xs text-muted-foreground">{formatDateTime(p.paid_at, business.timezone)} · {PAYMENT_METHOD_LABEL[p.method]}{p.reference ? ` · ${p.reference}` : ""}</p>
                   </div>
                   <div className="text-right">

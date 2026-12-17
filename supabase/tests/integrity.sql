@@ -119,6 +119,7 @@ select t.ok((select status::text from production_batches where id = :'batch_x') 
 -- order 1: 3 boxes of 12 = 36 cookies -> 24 from stock + 12 produced
 insert into customers (business_id, name) values (:'bid', 'Cliente 1') returning id as cust \gset
 insert into orders (business_id, customer_id) values (:'bid', :'cust') returning id as o1, order_number as o1n \gset
+select t.fails(format($$insert into orders (business_id) values (%L)$$, :'bid'), 'orders need a customer (no walk-in sales)', 'orders_customer_required');
 insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (:'bid', :'o1', :'var12', 3, 240);
 select t.fails(format($$insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (%L,%L,%L,1,1)$$, :'bid', :'o1', :'var_b'), 'cannot reference another tenant''s variant (composite FK)');
 select app.produce_order(:'o1');
@@ -149,7 +150,7 @@ select t.ok((select quantity from finished_goods_stock where product_id = :'prod
 select t.ok((select count(*) from inventory_movements where movement_type = 'reversal' and source_type = 'order_cancellation') = 4, 'one reversal per original movement (no duplicates)');
 
 -- order 2: produce, cancel keeping consumption
-insert into orders (business_id) values (:'bid') returning id as o2, order_number as o2n \gset
+insert into orders (business_id, customer_id) values (:'bid', :'cust') returning id as o2, order_number as o2n \gset
 select t.ok(:o2n = :o1n + 1, 'sequential order numbers');
 insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (:'bid', :'o2', :'var12', 1, 240);
 select app.produce_order(:'o2', false);
@@ -159,7 +160,7 @@ select t.ok((select quantity from ingredient_stock where ingredient_id = :'harin
 select t.ok((select cancel_returned_ingredients from orders where id = :'o2') = false, 'decision recorded');
 
 -- insufficient stock is atomic
-insert into orders (business_id) values (:'bid') returning id as o3 \gset
+insert into orders (business_id, customer_id) values (:'bid', :'cust') returning id as o3 \gset
 insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (:'bid', :'o3', :'var12', 100, 240);
 select t.fails(format($$select app.produce_order(%L)$$, :'o3'), 'big order fails on insufficient stock', 'Insufficient');
 select t.ok((select quantity from finished_goods_stock where product_id = :'prod') = 24 and (select status::text from orders where id = :'o3') = 'pending', 'failed order changed nothing');

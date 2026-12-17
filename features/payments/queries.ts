@@ -37,5 +37,5 @@ export async function listReceivables(businessId: string) {
   const ids = [...new Set((data ?? []).map((r) => r.customer_id).filter((x): x is string => !!x))];
   const { data: customers } = ids.length ? await supabase.from("customers").select("id, name").in("id", ids) : { data: [] as { id: string; name: string }[] };
   const name = new Map((customers ?? []).map((c) => [c.id, c.name]));
-  return (data ?? []).map((r) => ({ ...r, customer: r.customer_id ? name.get(r.customer_id) ?? "" : "Mostrador", balance: Number(r.balance ?? 0), total: Number(r.total ?? 0) }));
+  return (data ?? []).map((r) => ({ ...r, customer: r.customer_id ? name.get(r.customer_id) ?? "" : "Sin cliente", balance: Number(r.balance ?? 0), total: Number(r.total ?? 0) }));
 }

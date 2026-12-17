@@ -45,7 +45,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
           {rows.map((r) => (
             <Link key={r.order_id} href={`/orders/${r.order_id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-4 px-4 py-3 hover:bg-accent/50">
               <div className="min-w-0">
-                <p className="truncate font-medium">Pedido #{r.order?.order_number} · {r.order?.customer?.name ?? "Mostrador"}</p>
+                <p className="truncate font-medium">Pedido #{r.order?.order_number} · {r.order?.customer?.name ?? "Sin cliente"}</p>
                 <p className="text-xs text-muted-foreground">
                   {r.profile?.rfc ?? "Sin datos fiscales"}
                   {r.invoice_date ? ` · ${formatDate(r.invoice_date)}` : ""}

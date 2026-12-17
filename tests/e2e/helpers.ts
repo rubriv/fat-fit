@@ -5,10 +5,12 @@ import { TEST_PASSWORD, createTestUser } from "../support/admin-users";
 export async function signUpWithBusiness(page: Page, businessName = "Galletas E2E") {
   const email = await createTestUser();
   await page.goto("/login");
+  await page.waitForLoadState("networkidle"); // let the form hydrate before typing
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña").fill(TEST_PASSWORD);
+  await expect(page.getByLabel("Correo")).toHaveValue(email);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/onboarding/);
+  await expect(page).toHaveURL(/\/onboarding/, { timeout: 15_000 });
   await page.getByLabel("Nombre del negocio").fill(businessName);
   await page.getByRole("button", { name: "Crear negocio" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
@@ -42,7 +44,8 @@ export async function createSupplierWithPresentation(page: Page, supplier: strin
 
 /**
  * A bakery ready to sell: Harina ($30/kg, 3 kg in stock), product "Galleta"
- * with variant "Caja de 6" ($120) and an active recipe (12 cookies = 600 g harina).
+ * with variant "Caja de 6" ($120), an active recipe (12 cookies = 600 g harina)
+ * and a customer "Cafetería Luna".
  */
 export async function setupBakery(page: Page) {
   await signUpWithBusiness(page);
@@ -86,5 +89,10 @@ export async function setupBakery(page: Page) {
   await page.getByRole("button", { name: "Recibir compra" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Recibir" }).click();
   await expect(page.getByText(/^Recibida el/)).toBeVisible();
+
+  await page.goto("/customers/new");
+  await page.getByLabel("Nombre").fill("Cafetería Luna");
+  await page.getByRole("button", { name: "Crear cliente" }).click();
+  await expect(page).toHaveURL(/\/customers\/[0-9a-f-]{36}$/);
   return { productUrl };
 }

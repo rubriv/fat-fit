@@ -95,3 +95,4 @@ Nothing financial or inventory-related is physically deleted. Catalog records ar
 
 ## Access
 - No public sign-up (decided by the owner, 2026-12-17). Users are created in Supabase Auth by the owner; each signs in and creates or joins a business.
+- FatFit takes and ships orders; it is not a point of sale. Every order belongs to a customer (migration 0012, `orders_customer_required`).

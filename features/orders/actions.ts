@@ -49,7 +49,7 @@ export async function updateOrder(id: string, late: boolean, _prev: FormState, f
   const { business } = await requireTenant();
   const parsed = (late ? orderLateHeaderSchema : orderHeaderSchema).safeParse(formToObject(formData));
   if (!parsed.success) return invalid(parsed.error);
-  const d = parsed.data as { delivery_at: string | null; notes: string | null; customer_id?: string | null; discount?: number };
+  const d = parsed.data as { delivery_at: string | null; notes: string | null; customer_id?: string; discount?: number };
   const supabase = await createClient();
   const patch = { ...d, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null };
   const { data, error } = await supabase.from("orders").update(patch).eq("id", id).eq("business_id", business.id).select("id");

@@ -1,12 +1,12 @@
 import { z } from "zod";
-import { money, optionalText, optionalUuid, quantity } from "@/lib/zod-helpers";
+import { money, optionalText, quantity } from "@/lib/zod-helpers";
 
 const optionalLocalDateTime = z
   .preprocess((v) => (v === "" ? undefined : v), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Fecha no válida").optional())
   .transform((v) => v ?? null);
 
 export const orderHeaderSchema = z.object({
-  customer_id: optionalUuid,
+  customer_id: z.uuid("Elige el cliente"),
   delivery_at: optionalLocalDateTime,
   discount: money("El descuento").default(0),
   notes: optionalText(1000),
