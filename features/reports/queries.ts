@@ -1,4 +1,5 @@
 import "server-only";
+import { withCustomer } from "@/lib/domain/customers";
 import { createClient } from "@/lib/supabase/server";
 import { zonedInputToIso } from "@/lib/domain/dates";
 import { nextDay, profitAndLoss, summarizeByProduct } from "@/lib/domain/reports";
@@ -16,7 +17,7 @@ export async function deliveredSales(businessId: string, p: Period, timeZone: st
   const { start, end } = periodBounds(p, timeZone);
   const { data: orders } = await supabase
     .from("orders")
-    .select("id, order_number, delivered_at, discount, customer:customers(name)")
+    .select("id, order_number, delivered_at, discount, customer_name, customer:customers(name)")
     .eq("business_id", businessId)
     .eq("status", "delivered")
     .gte("delivered_at", start)
@@ -30,7 +31,7 @@ export async function deliveredSales(businessId: string, p: Period, timeZone: st
       ])
     : [{ data: [] as { order_id: string | null; total: number | null; cost: number | null }[] }, { data: [] }];
   const totalOf = new Map((totals ?? []).map((t) => [t.order_id, t]));
-  const rows = (orders ?? []).map((o) => ({ ...o, total: Number(totalOf.get(o.id)?.total ?? 0), cost: Number(totalOf.get(o.id)?.cost ?? 0) }));
+  const rows = (orders ?? []).map(withCustomer).map((o) => ({ ...o, total: Number(totalOf.get(o.id)?.total ?? 0), cost: Number(totalOf.get(o.id)?.cost ?? 0) }));
   // order-level discounts are spread over products by revenue share
   const discountOf = new Map((orders ?? []).map((o) => [o.id, Number(o.discount)]));
   const grossOf = new Map<string, number>();
@@ -55,13 +56,13 @@ export async function paymentsIn(businessId: string, p: Period, timeZone: string
   const { start, end } = periodBounds(p, timeZone);
   const { data } = await supabase
     .from("payments")
-    .select("id, paid_at, amount, method, reference, order:orders(order_number, customer:customers(name))")
+    .select("id, paid_at, amount, method, reference, order:orders(order_number, customer_name, customer:customers(name))")
     .eq("business_id", businessId)
     .is("voided_at", null)
     .gte("paid_at", start)
     .lt("paid_at", end)
     .order("paid_at");
-  const rows = data ?? [];
+  const rows = (data ?? []).map((r) => ({ ...r, order: r.order ? withCustomer(r.order) : r.order }));
   return {
     rows,
     total: rows.reduce((s, r) => s + Number(r.amount), 0),

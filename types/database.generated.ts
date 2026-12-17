@@ -561,14 +561,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "business_id": string,"cancel_reason": string | null,"cancel_returned_finished_goods": boolean | null,"cancel_returned_ingredients": boolean | null,"cancelled_at": string | null,"created_at": string,"created_by": string | null,"customer_id": string | null,"delivered_at": string | null,"delivery_at": string | null,"discount": number,"id": string,"notes": string | null,"order_number": number,"produced_at": string | null,"status": Database["public"]['Enums']["order_status"],"updated_at": string
+                    "business_id": string,"cancel_reason": string | null,"cancel_returned_finished_goods": boolean | null,"cancel_returned_ingredients": boolean | null,"cancelled_at": string | null,"created_at": string,"created_by": string | null,"customer_id": string | null,"customer_name": string | null,"delivered_at": string | null,"delivery_at": string | null,"discount": number,"id": string,"notes": string | null,"order_number": number,"produced_at": string | null,"status": Database["public"]['Enums']["order_status"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"cancel_reason"?: string | null,"cancel_returned_finished_goods"?: boolean | null,"cancel_returned_ingredients"?: boolean | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"delivered_at"?: string | null,"delivery_at"?: string | null,"discount"?: number,"id"?: string,"notes"?: string | null,"order_number": number,"produced_at"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"updated_at"?: string
+                    "business_id": string,"cancel_reason"?: string | null,"cancel_returned_finished_goods"?: boolean | null,"cancel_returned_ingredients"?: boolean | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"delivered_at"?: string | null,"delivery_at"?: string | null,"discount"?: number,"id"?: string,"notes"?: string | null,"order_number": number,"produced_at"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"updated_at"?: string
                   }
                   Update: {
-                    "business_id"?: string,"cancel_reason"?: string | null,"cancel_returned_finished_goods"?: boolean | null,"cancel_returned_ingredients"?: boolean | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"delivered_at"?: string | null,"delivery_at"?: string | null,"discount"?: number,"id"?: string,"notes"?: string | null,"order_number"?: number,"produced_at"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"updated_at"?: string
+                    "business_id"?: string,"cancel_reason"?: string | null,"cancel_returned_finished_goods"?: boolean | null,"cancel_returned_ingredients"?: boolean | null,"cancelled_at"?: string | null,"created_at"?: string,"created_by"?: string | null,"customer_id"?: string | null,"customer_name"?: string | null,"delivered_at"?: string | null,"delivery_at"?: string | null,"discount"?: number,"id"?: string,"notes"?: string | null,"order_number"?: number,"produced_at"?: string | null,"status"?: Database["public"]['Enums']["order_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1272,7 +1272,7 @@ isOneToOne: false
                   ]
                 },"order_balances": {
                   Row: {
-                    "balance": number | null,"business_id": string,"customer_id": string | null,"order_id": string,"order_number": number,"order_status": Database["public"]['Enums']["order_status"],"paid": number | null,"payment_status": Database["public"]['Enums']["payment_status"] | null,"total": number | null
+                    "balance": number | null,"business_id": string,"customer_id": string | null,"customer_name": string | null,"order_id": string,"order_number": number,"order_status": Database["public"]['Enums']["order_status"],"paid": number | null,"payment_status": Database["public"]['Enums']["payment_status"] | null,"total": number | null
                   }
                   ComputedFields: never
                   Relationships: [

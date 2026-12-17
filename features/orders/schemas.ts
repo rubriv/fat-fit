@@ -1,19 +1,24 @@
 import { z } from "zod";
-import { money, optionalText, quantity } from "@/lib/zod-helpers";
+import { money, optionalText, optionalUuid, quantity } from "@/lib/zod-helpers";
 
 const optionalLocalDateTime = z
   .preprocess((v) => (v === "" ? undefined : v), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Fecha no válida").optional())
   .transform((v) => v ?? null);
 
-export const orderHeaderSchema = z.object({
-  customer_id: z.uuid("Elige el cliente"),
+const orderHeaderFields = z.object({
+  /** A registered customer… */
+  customer_id: optionalUuid,
+  /** …or an occasional one, just by name. */
+  customer_name: optionalText(120),
   delivery_at: optionalLocalDateTime,
   discount: money("El descuento").default(0),
   notes: optionalText(1000),
 });
 
+export const orderHeaderSchema = orderHeaderFields.refine((v) => v.customer_id || v.customer_name, { path: ["customer_name"], message: "Escribe el nombre del cliente" });
+
 /** After production only notes and delivery date can change. */
-export const orderLateHeaderSchema = orderHeaderSchema.pick({ delivery_at: true, notes: true });
+export const orderLateHeaderSchema = orderHeaderFields.pick({ delivery_at: true, notes: true });
 
 export const orderItemSchema = z
   .object({

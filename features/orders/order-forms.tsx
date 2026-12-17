@@ -7,6 +7,7 @@ import { useFormToast } from "@/components/shared/form-toast";
 import { FieldError, FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { ReasonDialog } from "@/components/shared/reason-dialog";
+import { CustomerCombobox } from "@/components/shared/customer-combobox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,18 +19,16 @@ import {
 import { formatMoney } from "@/lib/domain/money";
 import { addOrderItem, cancelOrder, createOrder, produceOrder, updateOrder } from "./actions";
 
-type Header = { customer_id: string | null; delivery_at: string; discount: number; notes: string | null };
+type Header = { customer_id: string | null; customer_name?: string | null; delivery_at: string; discount: number; notes: string | null };
 
 function HeaderFields({ state, customers, defaults, late }: { state: ReturnType<typeof useFormAction>[0]; customers: { id: string; name: string }[]; defaults: Header; late?: boolean }) {
   return (
     <>
       {late ? null : (
         <div className="space-y-1.5">
-          <Label htmlFor="customer_id">Cliente</Label>
-          <NativeSelect id="customer_id" name="customer_id" defaultValue={defaults.customer_id ?? ""}>
-            <option value="">Elige el cliente…</option>
-            {customers.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </NativeSelect>
+          <Label htmlFor="customer_name">Cliente</Label>
+          <CustomerCombobox customers={customers} defaultId={defaults.customer_id} defaultName={defaults.customer_name ?? null} invalid={!!state?.fieldErrors?.customer_name} />
+          <FieldError errors={state?.fieldErrors?.customer_name} />
           <FieldError errors={state?.fieldErrors?.customer_id} />
         </div>
       )}
@@ -57,7 +56,7 @@ export function NewOrderForm({ customers }: { customers: { id: string; name: str
   const [state, form, pending] = useFormAction(createOrder);
   return (
     <form {...form} className="grid gap-4 sm:grid-cols-2" noValidate>
-      <HeaderFields state={state} customers={customers} defaults={{ customer_id: null, delivery_at: "", discount: 0, notes: null }} />
+      <HeaderFields state={state} customers={customers} defaults={{ customer_id: null, customer_name: null, delivery_at: "", discount: 0, notes: null }} />
       <FormMessage state={state} />
       <div className="col-span-full"><SubmitButton pending={pending}>Crear pedido</SubmitButton></div>
     </form>

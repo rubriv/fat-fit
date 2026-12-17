@@ -8,6 +8,8 @@ import { requireTenant } from "@/lib/tenant";
 import { toUserMessage } from "@/lib/errors";
 import { formToObject, invalid } from "@/lib/action-result";
 import { zonedInputToIso } from "@/lib/domain/dates";
+import { exactCustomer } from "@/lib/domain/customers";
+import { ilikePattern } from "@/lib/list-params";
 import type { TablesInsert } from "@/types/database";
 import type { FormState } from "@/components/shared/form-message";
 import { cancelOrderSchema, orderHeaderSchema, orderItemSchema, orderLateHeaderSchema } from "./schemas";
@@ -22,6 +24,17 @@ function orderError(error: { code?: string; message?: string; hint?: string | nu
   return toUserMessage(error, fallback);
 }
 
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** A typed name that is exactly a registered customer's name gets linked to that customer. */
+async function resolveCustomer(supabase: Supabase, businessId: string, d: { customer_id: string | null; customer_name: string | null }) {
+  if (d.customer_id) return { customer_id: d.customer_id, customer_name: null };
+  const name = d.customer_name ?? "";
+  const { data } = await supabase.from("customers").select("id, name").eq("business_id", businessId).eq("is_active", true).ilike("name", ilikePattern(name)).limit(20);
+  const hit = exactCustomer(data ?? [], name);
+  return hit ? { customer_id: hit.id, customer_name: null } : { customer_id: null, customer_name: name };
+}
+
 function refresh(id: string) {
   revalidatePath(`/orders/${id}`);
   revalidatePath("/orders");
@@ -34,10 +47,11 @@ export async function createOrder(_prev: FormState, formData: FormData): Promise
   if (!parsed.success) return invalid(parsed.error);
   const d = parsed.data;
   const supabase = await createClient();
+  const customer = await resolveCustomer(supabase, business.id, d);
   const { data, error } = await supabase
     .from("orders")
     // order_number is assigned by a trigger (and clients may not write it)
-    .insert({ business_id: business.id, customer_id: d.customer_id, discount: d.discount, notes: d.notes, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null } as TablesInsert<"orders">)
+    .insert({ business_id: business.id, ...customer, discount: d.discount, notes: d.notes, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null } as TablesInsert<"orders">)
     .select("id")
     .single();
   if (error || !data) return { ok: false, message: orderError(error, "No se pudo crear el pedido.") };
@@ -49,9 +63,10 @@ export async function updateOrder(id: string, late: boolean, _prev: FormState, f
   const { business } = await requireTenant();
   const parsed = (late ? orderLateHeaderSchema : orderHeaderSchema).safeParse(formToObject(formData));
   if (!parsed.success) return invalid(parsed.error);
-  const d = parsed.data as { delivery_at: string | null; notes: string | null; customer_id?: string; discount?: number };
+  const d = parsed.data as { delivery_at: string | null; notes: string | null; customer_id?: string | null; customer_name?: string | null; discount?: number };
   const supabase = await createClient();
-  const patch = { ...d, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null };
+  const customer = late ? {} : await resolveCustomer(supabase, business.id, { customer_id: d.customer_id ?? null, customer_name: d.customer_name ?? null });
+  const patch = { ...d, ...customer, delivery_at: d.delivery_at ? zonedInputToIso(d.delivery_at, business.timezone) : null };
   const { data, error } = await supabase.from("orders").update(patch).eq("id", id).eq("business_id", business.id).select("id");
   if (error || !data?.length) return { ok: false, message: orderError(error, "No se pudo guardar el pedido.") };
   refresh(id);

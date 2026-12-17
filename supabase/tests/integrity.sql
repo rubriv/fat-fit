@@ -119,7 +119,12 @@ select t.ok((select status::text from production_batches where id = :'batch_x') 
 -- order 1: 3 boxes of 12 = 36 cookies -> 24 from stock + 12 produced
 insert into customers (business_id, name) values (:'bid', 'Cliente 1') returning id as cust \gset
 insert into orders (business_id, customer_id) values (:'bid', :'cust') returning id as o1, order_number as o1n \gset
-select t.fails(format($$insert into orders (business_id) values (%L)$$, :'bid'), 'orders need a customer (no walk-in sales)', 'orders_customer_required');
+select t.fails(format($$insert into orders (business_id) values (%L)$$, :'bid'), 'orders need a customer or a name', 'orders_customer_present');
+select t.fails(format($$insert into orders (business_id, customer_name) values (%L, '   ')$$, :'bid'), 'a blank name is not a customer', 'orders_customer_present');
+insert into orders (business_id, customer_name) values (:'bid', '  Doña Rosa ') returning id as ow, order_number as own \gset
+select t.ok((select customer_name from orders where id = :'ow') = 'Doña Rosa', 'occasional customer by name, trimmed');
+update orders set customer_id = :'cust' where id = :'ow';
+select t.ok((select customer_name is null from orders where id = :'ow'), 'linking a customer clears the typed name');
 insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (:'bid', :'o1', :'var12', 3, 240);
 select t.fails(format($$insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (%L,%L,%L,1,1)$$, :'bid', :'o1', :'var_b'), 'cannot reference another tenant''s variant (composite FK)');
 select app.produce_order(:'o1');
@@ -151,7 +156,7 @@ select t.ok((select count(*) from inventory_movements where movement_type = 'rev
 
 -- order 2: produce, cancel keeping consumption
 insert into orders (business_id, customer_id) values (:'bid', :'cust') returning id as o2, order_number as o2n \gset
-select t.ok(:o2n = :o1n + 1, 'sequential order numbers');
+select t.ok(:own = :o1n + 1 and :o2n = :own + 1, 'sequential order numbers');
 insert into order_items (business_id, order_id, variant_id, quantity, unit_price) values (:'bid', :'o2', :'var12', 1, 240);
 select app.produce_order(:'o2', false);
 select t.ok((select quantity from finished_goods_stock where product_id = :'prod') = 24, 'use_stock=false left finished stock untouched');

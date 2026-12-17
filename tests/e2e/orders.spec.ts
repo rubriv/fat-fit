@@ -26,10 +26,13 @@ test("advance production, order from stock + production, deliver and cancel", as
 
   // order: 3 boxes of 6 = 18 cookies -> 10 from stock + 8 produced
   await page.goto("/orders/new");
-  await expect(page.getByLabel("Cliente").locator("option", { hasText: /mostrador/i })).toHaveCount(0);
   await page.getByRole("button", { name: "Crear pedido" }).click();
-  await expect(page.getByText("Elige el cliente", { exact: true })).toBeVisible();
-  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
+  await expect(page.getByText("Escribe el nombre del cliente", { exact: true })).toBeVisible();
+  // autocomplete: type part of the name, pick the registered customer
+  await page.getByRole("combobox", { name: "Cliente" }).fill("luna");
+  await page.getByRole("option", { name: "Cafetería Luna" }).click();
+  await expect(page.getByRole("combobox", { name: "Cliente" })).toHaveValue("Cafetería Luna");
+  await expect(page.getByText("Cliente registrado")).toBeVisible();
   await page.getByLabel("Entrega").fill("2030-01-15T16:30");
   await page.getByLabel("Notas").fill("Dedicatoria: Feliz cumple");
   await page.getByRole("button", { name: "Crear pedido" }).click();
@@ -66,11 +69,15 @@ test("advance production, order from stock + production, deliver and cancel", as
   // 3000 - 600 - 400
   await expect(await harinaStock(page)).toHaveText("2 kg");
 
-  // second order: produced then cancelled, ingredients go back
+  // second order, for an occasional customer typed by name: produced then cancelled, ingredients go back
   await page.goto("/orders/new");
-  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
+  await page.getByRole("combobox", { name: "Cliente" }).fill("Doña Rosa");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByText(/Cliente ocasional/)).toBeVisible();
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  await expect(page.getByText("Doña Rosa").first()).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Cliente" })).toHaveValue("Doña Rosa");
   await page.getByRole("form", { name: "Agregar al pedido" }).getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
   await page.getByRole("form", { name: "Agregar al pedido" }).getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByTestId("order-total")).toHaveText("$120.00");
@@ -86,6 +93,8 @@ test("advance production, order from stock + production, deliver and cancel", as
   await dlg.getByRole("button", { name: "Cancelar pedido" }).click();
   await expect(page.getByText(/Ingredientes regresados/)).toBeVisible();
   await expect(await harinaStock(page)).toHaveText("2 kg");
+  await page.goto("/orders?state=all&q=rosa");
+  await expect(page.getByText(/· Doña Rosa/)).toBeVisible();
 
   // void an advance batch recorded by mistake
   await page.goto("/production");

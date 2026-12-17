@@ -1,4 +1,5 @@
 import "server-only";
+import { withCustomer } from "@/lib/domain/customers";
 import { createClient } from "@/lib/supabase/server";
 
 /** Real progress of the onboarding checklist, from the business's own data. */
@@ -27,11 +28,11 @@ export async function upcomingOrders(businessId: string, untilIso: string) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("orders")
-    .select("id, order_number, status, delivery_at, customer:customers(name)")
+    .select("id, order_number, status, delivery_at, customer_name, customer:customers(name)")
     .eq("business_id", businessId)
     .in("status", ["pending", "produced"])
     .lt("delivery_at", untilIso)
     .order("delivery_at")
     .limit(8);
-  return data ?? [];
+  return (data ?? []).map(withCustomer);
 }

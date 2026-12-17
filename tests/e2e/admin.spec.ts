@@ -10,7 +10,9 @@ test("payments, invoice tracking, expenses, reports and dashboard", async ({ pag
 
   // order of 2 boxes ($240): produce + deliver
   await page.goto("/orders/new");
-  await page.getByLabel("Cliente").selectOption({ label: "Cafetería Luna" });
+  // typing a registered customer's exact name links it (no need to pick from the list)
+  await page.getByRole("combobox", { name: "Cliente" }).fill("cafeteria luna");
+  await expect(page.getByText("Cliente registrado")).toBeVisible();
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   const orderUrl = page.url();

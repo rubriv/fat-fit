@@ -1,4 +1,5 @@
 import "server-only";
+import { withCustomer } from "@/lib/domain/customers";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { ilikePattern, type ListParams } from "@/lib/list-params";
@@ -9,7 +10,7 @@ export async function listOrders(businessId: string, p: ListParams, status: Orde
   const supabase = await createClient();
   let q = supabase
     .from("orders")
-    .select("id, order_number, status, delivery_at, created_at, customer:customers(name)", { count: "exact" })
+    .select("id, order_number, status, delivery_at, created_at, customer_name, customer:customers(name)", { count: "exact" })
     .eq("business_id", businessId)
     .range(p.from, p.to);
   q = status === "open" ? q.in("status", ["pending", "produced"]).order("delivery_at", { ascending: true, nullsFirst: false }) : q.order("created_at", { ascending: false });
@@ -18,8 +19,8 @@ export async function listOrders(businessId: string, p: ListParams, status: Orde
     const n = Number.parseInt(p.q.replace("#", ""), 10);
     const { data: cs } = await supabase.from("customers").select("id").eq("business_id", businessId).ilike("name", ilikePattern(p.q));
     const ids = (cs ?? []).map((c) => c.id);
-    const ors = [...(Number.isFinite(n) ? [`order_number.eq.${n}`] : []), ...(ids.length ? [`customer_id.in.(${ids.join(",")})`] : [])];
-    q = ors.length ? q.or(ors.join(",")) : q.eq("id", "00000000-0000-0000-0000-000000000000");
+    const ors = [...(Number.isFinite(n) ? [`order_number.eq.${n}`] : []), ...(ids.length ? [`customer_id.in.(${ids.join(",")})`] : []), `customer_name.ilike.${ilikePattern(p.q)}`];
+    q = q.or(ors.join(","));
   }
   const { data, count, error } = await q;
   if (error) throw new Error("No se pudieron cargar los pedidos");
@@ -29,7 +30,7 @@ export async function listOrders(businessId: string, p: ListParams, status: Orde
     : { data: [] as { order_id: string | null; total: number | null; payment_status: "unpaid" | "partial" | "paid" | null }[] };
   const balOf = new Map((balances ?? []).map((t) => [t.order_id, t]));
   return {
-    rows: data.map((o) => ({ ...o, total: Number(balOf.get(o.id)?.total ?? 0), payment_status: balOf.get(o.id)?.payment_status ?? "unpaid" })),
+    rows: data.map(withCustomer).map((o) => ({ ...o, total: Number(balOf.get(o.id)?.total ?? 0), payment_status: balOf.get(o.id)?.payment_status ?? "unpaid" })),
     total: count ?? 0,
   };
 }
@@ -64,12 +65,15 @@ export async function getOrder(businessId: string, id: string) {
     .eq("id", id)
     .maybeSingle();
   if (!order) notFound();
+  // Occasional customers have only a name: show it wherever the customer is shown.
+  type Customer = { id: string; name: string; phone: string | null };
+  const customer: Customer | null = order.customer ?? (order.customer_name ? { id: "", name: order.customer_name, phone: null } : null);
   const [{ data: items }, { data: totals }, { data: fulfillments }] = await Promise.all([
     supabase.from("order_items").select("*, variant:product_variants(name, product:products(name, unit_label))").eq("order_id", id).order("id"),
     supabase.from("order_totals").select("subtotal, discount, total, cost").eq("order_id", id).maybeSingle(),
     supabase.from("order_fulfillments").select("product_id, from_stock_qty, produced_qty, batch_id, cost, batch:production_batches(batch_number, status)").eq("order_id", id),
   ]);
-  return { order, items: items ?? [], totals, fulfillments: fulfillments ?? [] };
+  return { order: { ...order, customer }, items: items ?? [], totals, fulfillments: fulfillments ?? [] };
 }
 
 /** What producing this order needs: finished goods used first, then ingredients for the rest, plus packaging. */

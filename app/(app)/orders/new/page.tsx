@@ -16,14 +16,8 @@ export default async function NewOrderPage() {
       <PageHeader title="Nuevo pedido" description="Primero los datos de entrega; después agregas los productos." />
       <Card>
         <CardContent className="pt-5">
-          {customers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Cada pedido es de un cliente. Primero <Link className="underline" href="/customers/new">da de alta un cliente</Link>.</p>
-          ) : (
-            <>
-              <NewOrderForm customers={customers} />
-              <p className="mt-4 text-xs text-muted-foreground">¿Cliente nuevo? <Link className="underline" href="/customers/new">Dalo de alta aquí</Link> y vuelve.</p>
-            </>
-          )}
+          <NewOrderForm customers={customers} />
+          <p className="mt-4 text-xs text-muted-foreground">¿Es un cliente frecuente? <Link className="underline" href="/customers/new">Dalo de alta</Link> para guardar su teléfono y datos fiscales.</p>
         </CardContent>
       </Card>
     </>

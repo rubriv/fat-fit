@@ -243,7 +243,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                 {produced ? <CardDescription>Ya producido: solo cambian la entrega y las notas.</CardDescription> : null}
               </CardHeader>
               <CardContent>
-                <OrderHeaderForm id={order.id} customers={customers} late={produced} header={{ customer_id: order.customer_id, delivery_at: isoToZonedInput(order.delivery_at, tz), discount: Number(order.discount), notes: order.notes }} />
+                <OrderHeaderForm id={order.id} customers={customers} late={produced} header={{ customer_id: order.customer_id, customer_name: order.customer_name, delivery_at: isoToZonedInput(order.delivery_at, tz), discount: Number(order.discount), notes: order.notes }} />
               </CardContent>
             </Card>
           ) : order.notes ? (
