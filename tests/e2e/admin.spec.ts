@@ -93,5 +93,15 @@ test("payments, invoice tracking, expenses, reports and dashboard", async ({ pag
   await page.goto("/dashboard");
   await expect(page.getByTestId("d-sales-today")).toHaveText("$240.00");
   await expect(page.getByTestId("d-owed")).toHaveText("$0.00");
-  await page.goto(orderUrl);
+  const shots = process.env.SCREENSHOT_DIR;
+  if (shots) {
+    const name = test.info().project.name;
+    await page.screenshot({ path: `${shots}/inicio-${name}.png`, fullPage: true });
+    await page.goto(orderUrl);
+    await expect(page.getByText("Entregado", { exact: true })).toBeVisible();
+    await page.screenshot({ path: `${shots}/pedido-${name}.png`, fullPage: true });
+    await page.goto("/reports");
+    await expect(page.getByTestId("r-net")).toBeVisible();
+    await page.screenshot({ path: `${shots}/reportes-${name}.png`, fullPage: true });
+  }
 });
