@@ -6,6 +6,7 @@ import type { SearchParams } from "@/lib/page-props";
 import { parseListParams } from "@/lib/list-params";
 import { listOrders } from "@/features/orders/queries";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_VARIANT, parseOrderStatus } from "@/features/orders/schemas";
+import { PAYMENT_STATUS_LABEL, PAYMENT_STATUS_VARIANT } from "@/features/payments/schemas";
 import { formatMoney } from "@/lib/domain/money";
 import { formatDateTime } from "@/lib/domain/dates";
 import { PageHeader } from "@/components/layout/page-header";
@@ -53,7 +54,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
               </div>
               <div className="text-right">
                 <p className="text-sm font-semibold">{formatMoney(o.total, business.currency)}</p>
-                <Badge variant={ORDER_STATUS_VARIANT[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge>
+                <div className="flex justify-end gap-1">
+                  {o.status !== "cancelled" && o.total > 0 ? <Badge variant={PAYMENT_STATUS_VARIANT[o.payment_status]}>{PAYMENT_STATUS_LABEL[o.payment_status]}</Badge> : null}
+                  <Badge variant={ORDER_STATUS_VARIANT[o.status]}>{ORDER_STATUS_LABEL[o.status]}</Badge>
+                </div>
               </div>
             </Link>
           ))}

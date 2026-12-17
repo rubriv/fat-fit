@@ -22,3 +22,16 @@ export async function setupProgress(businessId: string) {
     { label: "Capturar tu primer pedido", done: (orders.count ?? 0) > 0, href: "/orders" },
   ];
 }
+
+export async function upcomingOrders(businessId: string, untilIso: string) {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("orders")
+    .select("id, order_number, status, delivery_at, customer:customers(name)")
+    .eq("business_id", businessId)
+    .in("status", ["pending", "produced"])
+    .lt("delivery_at", untilIso)
+    .order("delivery_at")
+    .limit(8);
+  return data ?? [];
+}

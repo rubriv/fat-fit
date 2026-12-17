@@ -24,11 +24,14 @@ export async function listOrders(businessId: string, p: ListParams, status: Orde
   const { data, count, error } = await q;
   if (error) throw new Error("No se pudieron cargar los pedidos");
   const ids = data.map((o) => o.id);
-  const { data: totals } = ids.length
-    ? await supabase.from("order_totals").select("order_id, total").in("order_id", ids)
-    : { data: [] as { order_id: string | null; total: number | null }[] };
-  const totalOf = new Map((totals ?? []).map((t) => [t.order_id, Number(t.total ?? 0)]));
-  return { rows: data.map((o) => ({ ...o, total: totalOf.get(o.id) ?? 0 })), total: count ?? 0 };
+  const { data: balances } = ids.length
+    ? await supabase.from("order_balances").select("order_id, total, payment_status").in("order_id", ids)
+    : { data: [] as { order_id: string | null; total: number | null; payment_status: "unpaid" | "partial" | "paid" | null }[] };
+  const balOf = new Map((balances ?? []).map((t) => [t.order_id, t]));
+  return {
+    rows: data.map((o) => ({ ...o, total: Number(balOf.get(o.id)?.total ?? 0), payment_status: balOf.get(o.id)?.payment_status ?? "unpaid" })),
+    total: count ?? 0,
+  };
 }
 
 export async function listCustomerOptions(businessId: string) {

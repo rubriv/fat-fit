@@ -7,6 +7,12 @@ import { getOrder, getProductionNeeds, listCustomerOptions, listVariantOptions }
 import { deliverOrder, removeOrderItem } from "@/features/orders/actions";
 import { AddOrderItemForm, CancelOrderDialog, OrderHeaderForm, ProduceOrderButton } from "@/features/orders/order-forms";
 import { ORDER_STATUS_LABEL, ORDER_STATUS_VARIANT } from "@/features/orders/schemas";
+import { getOrderPayments } from "@/features/payments/queries";
+import { PaymentForm, VoidPaymentDialog } from "@/features/payments/payment-forms";
+import { PAYMENT_METHOD_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_STATUS_VARIANT } from "@/features/payments/schemas";
+import { getOrderInvoice } from "@/features/invoices/queries";
+import { InvoiceFiles, InvoiceForm } from "@/features/invoices/invoice-form";
+import { INVOICE_STATUS_LABEL, INVOICE_STATUS_VARIANT } from "@/features/invoices/schemas";
 import { formatMoney } from "@/lib/domain/money";
 import { formatDate, formatDateTime, isoToZonedInput } from "@/lib/domain/dates";
 import { formatQty } from "@/lib/domain/units";
@@ -23,13 +29,19 @@ export default async function OrderPage({ params }: { params: IdParams }) {
   const { order, items, totals, fulfillments } = await getOrder(business.id, id);
   const pending = order.status === "pending";
   const produced = order.status === "produced";
-  const [customers, variants, needs] = await Promise.all([
+  const [customers, variants, needs, pay, inv] = await Promise.all([
     order.status === "cancelled" || order.status === "delivered" ? Promise.resolve([]) : listCustomerOptions(business.id),
     pending ? listVariantOptions(business.id) : Promise.resolve([]),
     pending ? getProductionNeeds(order.id) : Promise.resolve(null),
+    getOrderPayments(order.id),
+    getOrderInvoice(order.id, order.customer_id),
   ]);
+  const balance = Number(pay.balance?.balance ?? 0);
+  const paymentStatus = pay.balance?.payment_status ?? "unpaid";
+
   const cur = business.currency;
   const tz = business.timezone;
+  const now = isoToZonedInput(new Date().toISOString(), tz);
   const total = Number(totals?.total ?? 0);
   const cost = Number(totals?.cost ?? 0);
   const short = needs?.ingredients.filter((i) => i.shortage > 0) ?? [];
@@ -164,6 +176,43 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                 ) : null}
                 {pending || produced ? <CancelOrderDialog orderId={order.id} produced={produced} usedStock={usedStock} producedBatches={hasBatches} /> : null}
               </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex-row items-center justify-between">
+              <CardTitle>Cobro</CardTitle>
+              {total > 0 ? <Badge variant={PAYMENT_STATUS_VARIANT[paymentStatus]}>{PAYMENT_STATUS_LABEL[paymentStatus]}</Badge> : null}
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <dl className="space-y-1 text-sm">
+                <div className="flex justify-between"><dt>Pagado</dt><dd>{formatMoney(Number(pay.balance?.paid ?? 0), cur)}</dd></div>
+                <div className="flex justify-between font-semibold"><dt>Saldo</dt><dd data-testid="order-balance">{formatMoney(balance, cur)}</dd></div>
+              </dl>
+              {pay.payments.length ? (
+                <ul className="divide-y divide-border text-sm" aria-label="Pagos">
+                  {pay.payments.map((p) => (
+                    <li key={p.id} className="flex items-center justify-between gap-2 py-2">
+                      <div className={p.voided_at ? "text-muted-foreground line-through" : ""}>
+                        <p>{formatMoney(Number(p.amount), cur)} · {PAYMENT_METHOD_LABEL[p.method]}</p>
+                        <p className="text-xs">{formatDateTime(p.paid_at, tz)}{p.reference ? ` · ${p.reference}` : ""}</p>
+                        {p.voided_at ? <p className="text-xs no-underline">Anulado: {p.void_reason}</p> : null}
+                      </div>
+                      {p.voided_at ? null : <VoidPaymentDialog orderId={order.id} paymentId={p.id} />}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {order.status !== "cancelled" && balance > 0 ? <div className="border-t border-border pt-3"><PaymentForm orderId={order.id} balance={balance} now={now} /></div> : null}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader className="flex-row items-center justify-between">
+              <CardTitle>Factura</CardTitle>
+              {inv.invoice?.invoice_required ? <Badge variant={INVOICE_STATUS_VARIANT[inv.invoice.status]}>{INVOICE_STATUS_LABEL[inv.invoice.status]}</Badge> : null}
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <InvoiceForm orderId={order.id} invoice={inv.invoice} profiles={inv.profiles} customerHref={order.customer_id ? `/customers/${order.customer_id}` : null} />
+              {inv.invoice?.invoice_required ? <InvoiceFiles orderId={order.id} businessId={business.id} xmlUrl={inv.xmlUrl} pdfUrl={inv.pdfUrl} /> : null}
             </CardContent>
           </Card>
           {pending || produced ? (

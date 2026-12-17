@@ -144,3 +144,10 @@ Warm artisan palette (cream `#FBF6EE`, beige `#EADBC8`, cocoa `#6B4226`, caramel
 - `/orders`: default filter "Por entregar" (pending + produced) sorted by delivery date. Order detail shows what producing needs (finished goods first, then ingredients and packaging), then `app.produce_order`, `app.deliver_order`, `app.cancel_order` (the cancel dialog asks the inventory decisions the RPC requires).
 - Migration 0011 also locks customer and discount once an order leaves `pending` (trigger `order_header_guard`).
 - Delivery times are entered in the business timezone (`zonedInputToIso` / `isoToZonedInput` in `lib/domain/dates.ts`).
+
+### Phase 7: administration
+- Payments live on the order page (register, void with reason); `/payments` lists them plus receivables from `order_balances`. Amount can't exceed the balance.
+- Invoices: one `order_invoices` row per order (upsert), status machine enforced by the schema and DB checks. PDF/XML go straight from the browser to the private `invoices` bucket under `{business}/orders/{order}/{uuid}.ext`; the server action only accepts paths with that shape (`lib/storage-paths.ts`). Downloads use 10-minute signed URLs.
+- Expenses: `/expenses` by month, void with reason, optional receipt in the `receipts` bucket.
+- Reports and dashboard: revenue is recognised when an order is **delivered**; cost is the snapshot written at production; net = gross − expenses (purchases are not subtracted, their cost is already in the product cost). CSV export at `/reports/export?kind=sales|payments|expenses&from&to` (BOM for Excel, formula-injection safe).
+- Aggregation is done in TypeScript over the period's rows (`lib/domain/reports.ts`); move to SQL views if a business grows past a few thousand orders per month.
