@@ -35,7 +35,7 @@ test("advance production, order from stock + production, deliver and cancel", as
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   const orderUrl = page.url();
-  await expect(page.getByText(/entrega .*15 de ene.*16:30/)).toBeVisible();
+  await expect(page.getByText(/Entrega .*15 de ene.*16:30/)).toBeVisible();
   const add = page.getByRole("form", { name: "Agregar al pedido" });
   await add.getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
   await expect(add.getByLabel("Precio")).toHaveValue("120");

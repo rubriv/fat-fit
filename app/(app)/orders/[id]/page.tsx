@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, Send, X } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
 import type { IdParams } from "@/lib/page-props";
 import { getOrder, getProductionNeeds, listCustomerOptions, listVariantOptions } from "@/features/orders/queries";
@@ -16,9 +16,9 @@ import { INVOICE_STATUS_LABEL, INVOICE_STATUS_VARIANT } from "@/features/invoice
 import { formatMoney } from "@/lib/domain/money";
 import { formatDate, formatDateTime, isoToZonedInput } from "@/lib/domain/dates";
 import { formatQty } from "@/lib/domain/units";
-import { PageHeader } from "@/components/layout/page-header";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Pedido" };
@@ -47,17 +47,38 @@ export default async function OrderPage({ params }: { params: IdParams }) {
   const short = needs?.ingredients.filter((i) => i.shortage > 0) ?? [];
   const usedStock = fulfillments.some((f) => Number(f.from_stock_qty) > 0);
   const hasBatches = fulfillments.some((f) => f.batch_id);
+  const shareText = [
+    `Hola${order.customer?.name ? ` ${order.customer.name.split(" ")[0]}` : ""}, este es tu pedido #${order.order_number} de ${business.name}:`,
+    ...items.map((i) => `• ${Number(i.quantity)} × ${i.variant?.product?.name ?? ""} · ${i.variant?.name ?? ""}: ${formatMoney(Number(i.line_total), cur)}`),
+    `Total: ${formatMoney(total, cur)}`,
+    ...(balance > 0 && balance < total ? [`Saldo por pagar: ${formatMoney(balance, cur)}`] : []),
+    ...(order.delivery_at ? [`Entrega: ${formatDateTime(order.delivery_at, tz)}`] : []),
+  ].join("\n");
 
   return (
     <>
-      <Link href="/orders" className="mb-2 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/orders" className="mb-2 inline-flex items-center gap-1 text-[15px] font-bold text-foreground hover:text-primary">
         <ArrowLeft className="size-4" /> Pedidos
       </Link>
-      <PageHeader
-        title={`Pedido #${order.order_number}`}
-        description={`${order.customer?.name ?? "Sin cliente"} · ${order.delivery_at ? `entrega ${formatDateTime(order.delivery_at, tz)}` : "sin fecha de entrega"}`}
-        actions={<Badge variant={ORDER_STATUS_VARIANT[order.status]} className="text-sm">{ORDER_STATUS_LABEL[order.status]}</Badge>}
-      />
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <h1 className="font-display text-[1.75rem] font-extrabold leading-tight md:text-3xl">Pedido #{order.order_number}</h1>
+        <Badge variant={ORDER_STATUS_VARIANT[order.status]} className="mt-1.5 text-sm">{ORDER_STATUS_LABEL[order.status]}</Badge>
+      </div>
+      <div className="mb-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
+        <Card className="flex items-center gap-3 p-4">
+          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft font-extrabold text-primary">{initials(order.customer?.name ?? "")}</span>
+          <div className="min-w-0">
+            <p className="truncate font-bold">{order.customer?.name ?? "Sin cliente"}</p>
+            <p className="text-[13px] text-muted-foreground">{order.delivery_at ? `Entrega ${formatDateTime(order.delivery_at, tz)}` : "Sin fecha de entrega"}</p>
+          </div>
+        </Card>
+        {items.length ? (
+          <Button asChild size="lg" variant={pending || produced ? "default" : "outline"} className="w-full md:w-auto">
+            <a href={whatsappLink(order.customer?.phone ?? null, shareText)} target="_blank" rel="noopener noreferrer"><Send /> Enviar pedido</a>
+          </Button>
+        ) : null}
+      </div>
+      {order.status !== "cancelled" ? <OrderProgress status={order.status} /> : null}
       {order.status === "cancelled" ? (
         <p className="mb-4 rounded-xl bg-muted p-3 text-sm">
           Cancelado el {formatDate(order.cancelled_at)}. Motivo: {order.cancel_reason}
@@ -74,11 +95,11 @@ export default async function OrderPage({ params }: { params: IdParams }) {
               {items.length === 0 ? (
                 <p className="text-sm text-muted-foreground">Aún no hay productos en el pedido.</p>
               ) : (
-                <ul className="divide-y divide-border rounded-xl border border-border" aria-label="Productos del pedido">
+                <ul className="divide-y divide-border" aria-label="Productos del pedido">
                   {items.map((i) => {
                     const label = `${i.variant?.product?.name ?? ""} · ${i.variant?.name ?? ""}`;
                     return (
-                      <li key={i.id} className="flex items-start justify-between gap-3 p-3">
+                      <li key={i.id} className="flex items-start justify-between gap-3 py-3">
                         <div className="min-w-0">
                           <p className="font-medium">{Number(i.quantity)} × {label}</p>
                           <p className="text-xs text-muted-foreground">
@@ -95,7 +116,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                   })}
                 </ul>
               )}
-              {pending ? <div className="rounded-xl bg-muted/50 p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div> : null}
+              {pending ? <div className="rounded-2xl bg-muted p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div> : null}
             </CardContent>
           </Card>
 
@@ -128,7 +149,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                     </tbody>
                   </table>
                 ) : null}
-                {short.length ? <p className="rounded-xl bg-red-50 p-3 text-red-900">No alcanza: {short.map((s) => s.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
+                {short.length ? <p className="rounded-xl bg-primary-soft p-3 text-destructive">No alcanza: {short.map((s) => s.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
               </CardContent>
             </Card>
           ) : null}
@@ -231,5 +252,37 @@ export default async function OrderPage({ params }: { params: IdParams }) {
         </div>
       </div>
     </>
+  );
+}
+
+function initials(name: string) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "") + (parts[1]?.[0] ?? "")).toUpperCase() || "#";
+}
+
+/** wa.me link; 10-digit Mexican numbers get the 52 country code. No phone: WhatsApp asks for the contact. */
+function whatsappLink(phone: string | null, text: string) {
+  const digits = (phone ?? "").replace(/\D/g, "");
+  const to = digits.length === 10 ? `52${digits}` : digits;
+  return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
+}
+
+const STEPS = [
+  { key: "pending", label: "Pedido" },
+  { key: "produced", label: "Producción" },
+  { key: "delivered", label: "Entrega" },
+] as const;
+
+function OrderProgress({ status }: { status: string }) {
+  const reached = status === "delivered" ? 3 : status === "produced" ? 2 : 1;
+  return (
+    <ol className="mb-5 grid grid-cols-3 gap-1.5 px-1" aria-label="Avance del pedido">
+      {STEPS.map((step, i) => (
+        <li key={step.key} className="space-y-1.5" aria-current={i + 1 === reached ? "step" : undefined}>
+          <div className={`h-1.5 rounded-full ${i < reached ? "bg-caramel" : "bg-input"}`} />
+          <p className={`text-xs font-semibold ${i + 1 === reached ? "text-primary" : "text-muted-foreground"}`}>{step.label}</p>
+        </li>
+      ))}
+    </ol>
   );
 }
