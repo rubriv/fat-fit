@@ -27,7 +27,7 @@ export function SidebarNavView({ pathname = "" }: { pathname?: string }) {
 
 function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
-  const base = "flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors";
+  const base = "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors";
   if (!isAvailable(item)) {
     return (
       <span className={cn(base, "cursor-default text-muted-foreground/60")} aria-disabled="true" title="Disponible pronto">
@@ -41,7 +41,7 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
     <Link
       href={item.href}
       aria-current={active ? "page" : undefined}
-      className={cn(base, active ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground/80 hover:bg-accent")}
+      className={cn(base, active ? "bg-primary-soft font-bold text-primary" : "text-foreground/75 hover:bg-accent")}
     >
       <Icon className="size-4" />
       {item.label}
@@ -59,7 +59,7 @@ export function BottomNavView({ pathname = "" }: { pathname?: string }) {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur pb-safe md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 backdrop-blur-md pb-safe md:hidden"
     >
       <ul className="grid grid-cols-5">
         {items.map((item) => {
@@ -67,19 +67,19 @@ export function BottomNavView({ pathname = "" }: { pathname?: string }) {
           const enabled = isAvailable(item);
           const active = isActive(pathname, item.href);
           const cls = cn(
-            "flex flex-col items-center gap-0.5 py-2 text-[11px]",
-            active ? "text-primary font-semibold" : enabled ? "text-foreground/70" : "text-muted-foreground/50",
+            "flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold",
+            active ? "text-primary" : enabled ? "text-muted-foreground" : "text-muted-foreground/50",
           );
           return (
             <li key={item.href}>
               {enabled ? (
                 <Link href={item.href} className={cls} aria-current={active ? "page" : undefined}>
-                  <Icon className="size-5" />
+                  <Icon className="size-6" strokeWidth={active ? 2.4 : 2} />
                   {item.label}
                 </Link>
               ) : (
                 <span className={cls} aria-disabled="true">
-                  <Icon className="size-5" />
+                  <Icon className="size-6" />
                   {item.label}
                 </span>
               )}
@@ -87,8 +87,8 @@ export function BottomNavView({ pathname = "" }: { pathname?: string }) {
           );
         })}
         <li>
-          <Link href="/more" className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px]", moreActive ? "text-primary font-semibold" : "text-foreground/70")}>
-            <MoreHorizontal className="size-5" />
+          <Link href="/more" className={cn("flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold", moreActive ? "text-primary" : "text-muted-foreground")}>
+            <MoreHorizontal className="size-6" />
             Más
           </Link>
         </li>

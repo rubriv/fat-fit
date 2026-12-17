@@ -78,13 +78,13 @@ export default async function ProductionPage({ searchParams }: { searchParams: S
                         <td className="py-2 pr-3">{r.name}</td>
                         <td className="pr-3 text-right whitespace-nowrap">{formatQty(r.required, r.unit)}</td>
                         <td className="pr-3 text-right whitespace-nowrap">{formatQty(r.available, r.unit)}</td>
-                        <td className={`text-right whitespace-nowrap ${r.shortage > 0 ? "font-medium text-destructive" : "text-emerald-700"}`}>{r.shortage > 0 ? formatQty(r.shortage, r.unit) : "OK"}</td>
+                        <td className={`text-right whitespace-nowrap ${r.shortage > 0 ? "font-medium text-destructive" : "text-success"}`}>{r.shortage > 0 ? formatQty(r.shortage, r.unit) : "OK"}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {short.length ? (
-                  <p className="rounded-xl bg-red-50 p-3 text-sm text-red-900">
+                  <p className="rounded-xl bg-primary-soft p-3 text-sm text-destructive">
                     No alcanza: {short.map((r) => r.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link> o ajusta la cantidad.
                   </p>
                 ) : (

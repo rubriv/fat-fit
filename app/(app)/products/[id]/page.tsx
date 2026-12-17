@@ -35,6 +35,18 @@ export default async function ProductPage({ params }: { params: IdParams }) {
   return (
     <>
       <PageHeader title={product.name} />
+      {recipe ? (
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">
+          <div className="rounded-[1.25rem] bg-card p-4 shadow-[0_1px_2px_rgba(23,23,26,0.06)]">
+            <p className="text-[13px] font-medium text-muted-foreground">Costo por {product.unit_label}</p>
+            <p className="text-xl font-extrabold">{formatMoney(Number(recipe.unit_cost ?? 0), cur)}</p>
+          </div>
+          <Link href={`/products/${product.id}/recipe`} className="rounded-[1.25rem] bg-card p-4 shadow-[0_1px_2px_rgba(23,23,26,0.06)] hover:bg-accent">
+            <p className="text-[13px] font-medium text-muted-foreground">Receta activa</p>
+            <p className="text-xl font-extrabold text-primary">v{recipe.version_no} ›</p>
+          </Link>
+        </div>
+      ) : null}
       <div className="grid gap-4 xl:grid-cols-[2fr_3fr]">
         <Card className="h-fit">
           <CardContent className="space-y-6 pt-5">
@@ -57,10 +69,10 @@ export default async function ProductPage({ params }: { params: IdParams }) {
               ) : (
                 <ul className="space-y-3">
                   {variants.map((v) => (
-                    <li key={v.id} className="rounded-xl border border-border p-3">
+                    <li key={v.id} className="rounded-2xl bg-muted p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-medium">{v.name}</p>
+                          <p className="font-bold">{v.name}</p>
                           <p className="text-xs text-muted-foreground">
                             {Number(v.units_per_variant)} {product.unit_label}{Number(v.units_per_variant) === 1 ? "" : "s"}
                             {v.sku ? ` · SKU ${v.sku}` : ""}
@@ -68,13 +80,13 @@ export default async function ProductPage({ params }: { params: IdParams }) {
                         </div>
                         <div className="flex items-center gap-2">
                           <div className="text-right">
-                            <p className="font-semibold">{formatMoney(Number(v.price), cur)}</p>
+                            <p className="text-lg font-extrabold">{formatMoney(Number(v.price), cur)}</p>
                             <ActiveBadge active={v.is_active} />
                           </div>
                           <VariantDialog productId={product.id} unitLabel={product.unit_label} variant={v} />
                         </div>
                       </div>
-                      <div className="mt-3 space-y-2 border-t border-border pt-3">
+                      <div className="mt-3 space-y-2 border-t border-input pt-3">
                         <p className="text-xs font-medium text-muted-foreground">
                           Empaque{v.packaging.length ? ` · costo ${formatMoney(v.packaging_cost, cur)}` : ""}
                         </p>

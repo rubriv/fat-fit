@@ -15,8 +15,8 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
       <P.Overlay className="fixed inset-0 z-50 bg-black/40" />
       <P.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-3xl border border-border bg-card p-6 pb-safe shadow-xl",
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
+          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-[1.75rem] bg-card p-6 pb-safe shadow-xl",
+          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl",
           className,
         )}
         {...props}

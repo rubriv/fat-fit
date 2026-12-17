@@ -106,7 +106,7 @@ export default async function IngredientInventoryPage({ params, searchParams }: 
                           <p className="font-medium">{href ? <Link href={href} className="hover:underline">{MOVEMENT_LABEL[m.movement_type]}</Link> : MOVEMENT_LABEL[m.movement_type]}</p>
                           <p className="text-xs text-muted-foreground">{formatDate(m.occurred_at)}{m.reason ? ` · ${m.reason}` : ""}</p>
                         </div>
-                        <p className={`whitespace-nowrap font-semibold ${q > 0 ? "text-emerald-700" : "text-destructive"}`}>{q > 0 ? "+" : "−"}{formatQty(Math.abs(q), unit)}</p>
+                        <p className={`whitespace-nowrap font-semibold ${q > 0 ? "text-success" : "text-destructive"}`}>{q > 0 ? "+" : "−"}{formatQty(Math.abs(q), unit)}</p>
                       </li>
                     );
                   })}

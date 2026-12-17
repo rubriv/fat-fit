@@ -44,7 +44,7 @@ export default async function PurchasePage({ params }: { params: IdParams }) {
         <p className="mb-4 rounded-xl bg-muted p-3 text-sm">Cancelada el {formatDate(purchase.cancelled_at)}. Motivo: {purchase.cancel_reason}</p>
       ) : null}
       {purchase.status === "received" ? (
-        <p className="mb-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-900">
+        <p className="mb-4 rounded-xl bg-success-soft p-3 text-sm text-success">
           Recibida el {formatDate(purchase.received_at)}. Ya está en el <Link href="/inventory" className="underline">inventario</Link> y los costos de tus recetas se actualizaron.
         </p>
       ) : null}
@@ -77,7 +77,7 @@ export default async function PurchasePage({ params }: { params: IdParams }) {
                           {i.lot_code ? `Lote ${i.lot_code} · ` : ""}
                           {i.expires_on ? `Caduca ${formatDate(i.expires_on)}` : ""}
                         </p>
-                        {cost !== undefined && i.ingredient ? <p className="text-xs text-emerald-800">Costo real {formatUnitCost(cost, UNIT_LABELS[i.ingredient.base_unit], cur)}</p> : null}
+                        {cost !== undefined && i.ingredient ? <p className="text-xs text-success">Costo real {formatUnitCost(cost, UNIT_LABELS[i.ingredient.base_unit], cur)}</p> : null}
                       </div>
                       <div className="flex items-center gap-1">
                         <p className="font-semibold">{formatMoney(Number(i.total), cur)}</p>

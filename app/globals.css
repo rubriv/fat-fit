@@ -1,26 +1,33 @@
 @import "tailwindcss";
 
-/* FatFit — warm artisan palette (cream, beige, cocoa, caramel) */
+/* FatFit — "Fresca": clean white surfaces, near-black ink, one strawberry accent */
 :root {
-  --radius: 0.875rem;
-  --background: #fbf6ee;      /* cream */
-  --foreground: #3b2a1e;      /* dark cocoa */
-  --card: #fffdf9;
-  --card-foreground: #3b2a1e;
-  --primary: #6b4226;         /* cocoa */
-  --primary-foreground: #fffaf2;
-  --secondary: #efe3d1;       /* beige */
-  --secondary-foreground: #5a3a22;
-  --accent: #f4e9da;
-  --accent-foreground: #4a2f1c;
-  --caramel: #c8873a;
-  --muted: #f1e8dc;
-  --muted-foreground: #7d6a5a;
-  --border: #e6d8c5;
-  --input: #dccbb5;
-  --ring: #c8873a;
-  --destructive: #b4432f;
-  --sidebar: #f6eddf;
+  --radius: 1rem;
+  --background: #f6f6f4;      /* off-white */
+  --foreground: #17171a;      /* ink */
+  --card: #ffffff;
+  --card-foreground: #17171a;
+  --primary: #d7263d;         /* strawberry (AA on white) */
+  --primary-foreground: #ffffff;
+  --primary-soft: #fde8e9;
+  --secondary: #ededeb;
+  --secondary-foreground: #17171a;
+  --accent: #f1f1ef;
+  --accent-foreground: #17171a;
+  --caramel: #e5484d;         /* bright strawberry for fills and icons */
+  --ink: #17171a;
+  --ink-soft: #2a2a2f;
+  --success: #1f7a45;
+  --success-soft: #dff5e7;
+  --warning: #8a4b00;
+  --warning-soft: #fff1d6;
+  --muted: #f1f1ef;
+  --muted-foreground: #6b6b73;
+  --border: #e7e7e4;
+  --input: #dcdcd8;
+  --ring: #e5484d;
+  --destructive: #b42318;
+  --sidebar: #ffffff;
 }
 
 @theme inline {
@@ -35,6 +42,13 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-caramel: var(--caramel);
+  --color-primary-soft: var(--primary-soft);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
@@ -42,19 +56,24 @@
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
   --color-sidebar: var(--sidebar);
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
   --radius-lg: var(--radius);
+}
+
+@utility font-display {
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
 @layer base {
   * { @apply border-border; }
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-inter), system-ui, sans-serif;
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    font-feature-settings: "tnum" 1;
     -webkit-tap-highlight-color: transparent;
   }
-  .font-display { font-family: var(--font-fraunces), Georgia, serif; }
 }
 
 /* iPhone safe areas for the standalone PWA */

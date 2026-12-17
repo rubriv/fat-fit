@@ -38,8 +38,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Se
       {alerts.low.length || alerts.expiring.length ? (
         <div className="mb-4 grid gap-4 md:grid-cols-2">
           {alerts.low.length ? (
-            <Card className="border-amber-200 bg-amber-50/60">
-              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><AlertTriangle className="size-4 text-amber-700" /> Stock bajo ({alerts.low.length})</CardTitle></CardHeader>
+            <Card className="bg-warning-soft/70">
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><AlertTriangle className="size-4 text-warning" /> Stock bajo ({alerts.low.length})</CardTitle></CardHeader>
               <CardContent>
                 <ul className="space-y-1 text-sm" aria-label="Stock bajo">
                   {alerts.low.slice(0, 6).map((r) => (
@@ -53,8 +53,8 @@ export default async function InventoryPage({ searchParams }: { searchParams: Se
             </Card>
           ) : null}
           {alerts.expiring.length ? (
-            <Card className="border-red-200 bg-red-50/60">
-              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="size-4 text-red-700" /> Por caducar ({alerts.expiring.length})</CardTitle></CardHeader>
+            <Card className="bg-primary-soft/70">
+              <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="size-4 text-destructive" /> Por caducar ({alerts.expiring.length})</CardTitle></CardHeader>
               <CardContent>
                 <ul className="space-y-1 text-sm" aria-label="Por caducar">
                   {alerts.expiring.slice(0, 6).map((r) => (

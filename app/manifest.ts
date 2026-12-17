@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Pedidos, recetas, inventario y finanzas de tu repostería.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#fbf6ee",
-    theme_color: "#fbf6ee",
+    background_color: "#f6f6f4",
+    theme_color: "#f6f6f4",
     lang: "es-MX",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

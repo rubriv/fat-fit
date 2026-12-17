@@ -86,7 +86,7 @@ export default async function RecipePage({ params, searchParams }: { params: IdP
                 <Stat label="Ingredientes" value={String(active.items.length)} />
               </div>
               {activeCost.missingCosts.length ? (
-                <p className="flex items-center gap-2 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="flex items-center gap-2 rounded-xl bg-warning-soft p-3 text-sm text-warning">
                   <AlertTriangle className="size-4 shrink-0" />
                   Sin costo: {activeCost.missingCosts.map((i) => nameOf.get(i)).join(", ")}. Registra un precio con algún proveedor.
                 </p>
@@ -102,7 +102,7 @@ export default async function RecipePage({ params, searchParams }: { params: IdP
                       const cheap = cheapest.get(i.ingredient_id);
                       return (
                         <tr key={i.id} className="border-t border-border">
-                          <td className="py-2 pr-3">{i.ingredient?.name}</td>
+                          <td className="py-2.5 pr-3"><span className="font-semibold">{i.ingredient?.name}</span>{line ? <span className="mt-1.5 block h-1.5 w-full max-w-32 rounded-full bg-muted" aria-hidden="true"><span className="block h-1.5 rounded-full bg-caramel" style={{ width: `${Math.round(line.share * 100)}%` }} /></span> : null}</td>
                           <td className="pr-3 whitespace-nowrap">{formatQty(Number(i.quantity), i.unit)}</td>
                           <td className="pr-3 text-right">{current(i.ingredient_id) === null ? "—" : formatMoney(line?.cost ?? 0, cur)}</td>
                           <td className="pr-3 text-right text-muted-foreground">{line ? `${(line.share * 100).toFixed(0)}%` : ""}</td>
@@ -247,7 +247,7 @@ export default async function RecipePage({ params, searchParams }: { params: IdP
                               <td className="py-2 pr-3">{r.ingredient?.name}</td>
                               <td className="pr-3 text-right whitespace-nowrap">{formatQty(r.required, u)}</td>
                               <td className="pr-3 text-right whitespace-nowrap">{formatQty(r.have, u)}</td>
-                              <td className={`text-right whitespace-nowrap ${r.missing > 0 ? "font-medium text-destructive" : "text-emerald-700"}`}>{r.missing > 0 ? formatQty(r.missing, u) : "OK"}</td>
+                              <td className={`text-right whitespace-nowrap ${r.missing > 0 ? "font-medium text-destructive" : "text-success"}`}>{r.missing > 0 ? formatQty(r.missing, u) : "OK"}</td>
                             </tr>
                           );
                         })}
@@ -310,9 +310,9 @@ export default async function RecipePage({ params, searchParams }: { params: IdP
 
 function Stat({ label, value, hint, testId }: { label: string; value: string; hint?: string; testId?: string }) {
   return (
-    <div className="rounded-xl bg-muted/60 p-3">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="text-lg font-semibold" data-testid={testId}>{value}</p>
+    <div className="rounded-2xl bg-muted p-3.5">
+      <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
+      <p className="text-xl font-extrabold tracking-tight" data-testid={testId}>{value}</p>
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
