@@ -1,30 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { signUpWithBusiness } from "./helpers";
-
-async function createIngredient(page: Page, name: string, unit: string) {
-  await page.goto("/ingredients/new");
-  await page.getByLabel("Nombre", { exact: true }).fill(name);
-  await page.getByLabel("Unidad de inventario").selectOption(unit);
-  await page.getByRole("button", { name: "Crear ingrediente" }).click();
-  await expect(page).toHaveURL(/\/ingredients\/[0-9a-f-]{36}$/);
-  return page.url();
-}
-
-async function createSupplierWithPresentation(page: Page, supplier: string, ingredient: string, presentation: string, qty: string, unit: string, price: string) {
-  await page.goto("/suppliers/new");
-  await page.getByLabel("Nombre comercial").fill(supplier);
-  await page.getByRole("button", { name: "Crear proveedor" }).click();
-  await expect(page).toHaveURL(/\/suppliers\/[0-9a-f-]{36}$/);
-  await page.getByRole("button", { name: "Agregar presentación" }).click();
-  const dlg = page.getByRole("dialog");
-  await dlg.getByLabel("Ingrediente").selectOption({ label: ingredient });
-  await dlg.getByLabel("Presentación").fill(presentation);
-  await dlg.getByLabel("Contenido").fill(qty);
-  await dlg.getByLabel("Unidad").selectOption(unit);
-  await dlg.getByLabel("Precio (opcional)").fill(price);
-  await dlg.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByText("Presentación agregada.")).toBeVisible();
-}
+import { expect, test } from "@playwright/test";
+import { createIngredient, createSupplierWithPresentation, signUpWithBusiness } from "./helpers";
 
 test("compare suppliers and keep price history", async ({ page }) => {
   await signUpWithBusiness(page);

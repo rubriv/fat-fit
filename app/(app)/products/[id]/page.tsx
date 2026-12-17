@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { X } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
 import type { IdParams } from "@/lib/page-props";
 import { listCategories } from "@/features/categories/queries";
 import { listIngredientOptions } from "@/features/ingredients/queries";
 import { getProduct } from "@/features/products/queries";
+import { getActiveRecipeSummary } from "@/features/recipes/queries";
 import { removePackaging } from "@/features/products/actions";
 import { ProductForm } from "@/features/products/product-form";
 import { ProductImage } from "@/features/products/product-image";
@@ -15,6 +17,7 @@ import { UNIT_LABELS } from "@/lib/domain/units";
 import { PageHeader } from "@/components/layout/page-header";
 import { ConfirmAction } from "@/components/shared/confirm-action";
 import { ActiveBadge } from "@/components/shared/status-badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Producto" };
@@ -22,10 +25,11 @@ export const metadata: Metadata = { title: "Producto" };
 export default async function ProductPage({ params }: { params: IdParams }) {
   const { id } = await params;
   const { business } = await requireTenant();
-  const [{ product, imageUrl, variants }, categories, packaging] = await Promise.all([
+  const [{ product, imageUrl, variants }, categories, packaging, recipe] = await Promise.all([
     getProduct(business.id, id),
     listCategories(business.id, "product"),
     listIngredientOptions(business.id, "packaging"),
+    getActiveRecipeSummary(id),
   ]);
   const cur = business.currency;
   return (
@@ -97,9 +101,16 @@ export default async function ProductPage({ params }: { params: IdParams }) {
             </CardContent>
           </Card>
           <Card>
-            <CardHeader>
-              <CardTitle>Receta y costos</CardTitle>
-              <CardDescription>La receta con versiones y el costo por pieza y por presentación llegan en la Fase 4.</CardDescription>
+            <CardHeader className="flex-row items-center justify-between">
+              <div>
+                <CardTitle>Receta y costos</CardTitle>
+                <CardDescription>
+                  {recipe
+                    ? `Versión ${recipe.version_no} · rinde ${Number(recipe.yield_qty)} · ${formatMoney(Number(recipe.unit_cost ?? 0), cur)} por ${product.unit_label}${recipe.has_missing_costs ? " (faltan costos)" : ""}`
+                    : "Sin receta activa todavía."}
+                </CardDescription>
+              </div>
+              <Button asChild variant="outline"><Link href={`/products/${product.id}/recipe`}>{recipe ? "Ver receta" : "Crear receta"}</Link></Button>
             </CardHeader>
           </Card>
         </div>

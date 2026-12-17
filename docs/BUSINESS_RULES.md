@@ -18,7 +18,8 @@ Items marked **[DEFAULT — confirm]** are decisions the master plan did not set
 3. Packaging (boxes, bags, stickers) is modelled as ingredients of kind `packaging`, linked per variant, and consumed when an order is produced. **[DEFAULT — confirm]**
 4. Recipe versions: edit only as draft; activating freezes it and archives the previous one. Duplicating = new draft copied from any version.
 5. Costing:
-   * Estimate = recipe quantities × ingredient *reference cost* (last received purchase per base unit).
+   * Estimate = recipe quantities × ingredient *current cost*: the reference cost (last received purchase per base unit) or, before the first purchase, the most recently recorded supplier price (view `ingredient_current_cost`, migration 0010).
+   * A recipe has at most one open draft; a draft can be discarded (`app.delete_recipe_draft`), active/archived versions never.
    * Cost per unit = batch cost / yield. Cost per variant = unit cost × units_per_variant + packaging.
    * Real cost = what FEFO lots actually cost when consumed; stored in batch and order snapshots.
 

@@ -26,6 +26,9 @@ export type Database = {
 "create_recipe_version":
 { Args: { "p_copy_from"?: string,"p_notes"?: string,"p_product_id": string,"p_yield": number }; Returns: string
                            },
+"delete_recipe_draft":
+{ Args: { "p_version_id": string }; Returns: undefined
+                           },
 "deliver_order":
 { Args: { "p_order": string }; Returns: undefined
                            },
@@ -331,6 +334,12 @@ isOneToOne: false
       foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
 isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
+    },{
+      foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
       referencedRelation: "ingredient_stock"
       referencedColumns: ["business_id","ingredient_id"]
     },{
@@ -365,6 +374,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_movements_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "inventory_movements_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
@@ -761,6 +776,12 @@ isOneToOne: false
       foreignKeyName: "purchase_items_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
 isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
+    },{
+      foreignKeyName: "purchase_items_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
       referencedRelation: "ingredient_stock"
       referencedColumns: ["business_id","ingredient_id"]
     },{
@@ -845,6 +866,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "recipe_items_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "recipe_items_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
@@ -947,6 +974,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
@@ -1059,6 +1092,12 @@ isOneToOne: false
       foreignKeyName: "variant_packaging_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
 isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
+    },{
+      foreignKeyName: "variant_packaging_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
       referencedRelation: "ingredient_stock"
       referencedColumns: ["business_id","ingredient_id"]
     },{
@@ -1096,6 +1135,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
@@ -1140,6 +1185,12 @@ isOneToOne: false
       foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
 isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
+    },{
+      foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
       referencedRelation: "ingredient_stock"
       referencedColumns: ["business_id","ingredient_id"]
     },{
@@ -1154,6 +1205,20 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "suppliers"
       referencedColumns: ["business_id","id"]
+    }
+                  ]
+                },"ingredient_current_cost": {
+                  Row: {
+                    "business_id": string,"cost_source": string | null,"ingredient_id": string,"unit_cost": number | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "ingredients_business_id_fkey"
+      columns: ["business_id"]
+isOneToOne: false
+      referencedRelation: "businesses"
+      referencedColumns: ["id"]
     }
                   ]
                 },"ingredient_stock": {
@@ -1182,6 +1247,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "inventory_lots_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]
@@ -1270,6 +1341,12 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "businesses"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
+      columns: ["business_id","ingredient_id"]
+isOneToOne: false
+      referencedRelation: "ingredient_current_cost"
+      referencedColumns: ["business_id","ingredient_id"]
     },{
       foreignKeyName: "supplier_ingredients_business_id_ingredient_id_fkey"
       columns: ["business_id","ingredient_id"]

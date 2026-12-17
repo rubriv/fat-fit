@@ -68,6 +68,16 @@ insert into recipe_items (business_id, recipe_version_id, ingredient_id, quantit
 select t.ok((select quantity_base from recipe_items where ingredient_id = :'mante') = 250, 'recipe item normalized 0.25 kg -> 250 g');
 select app.activate_recipe_version(:'rv1');
 select t.fails(format($$insert into recipe_items (business_id, recipe_version_id, ingredient_id, quantity, unit) values (%L,%L,%L,1,'pcs')$$, :'bid', :'rv1', :'caja'), 'active recipe version is frozen', 'cannot be edited');
+-- 0010: estimates fall back to the latest supplier price before any purchase
+select t.ok((select unit_cost from ingredient_current_cost where ingredient_id = :'choco') = 0.17 and (select cost_source from ingredient_current_cost where ingredient_id = :'choco') = 'supplier_price', 'current cost falls back to latest supplier price');
+select t.ok((select has_missing_costs from recipe_version_costs where recipe_version_id = :'rv1'), 'recipe without any price flags missing costs');
+-- 0009: drafts
+select app.create_recipe_version(:'prod', 30, :'rv1') as rv2 \gset
+select t.ok((select count(*) from recipe_items where recipe_version_id = :'rv2') = 3, 'new version copies items from the active one');
+select t.fails(format($$select app.create_recipe_version(%L, 10)$$, :'prod'), 'only one open draft per recipe', 'one_draft_per_recipe');
+select t.fails(format($$select app.delete_recipe_draft(%L)$$, :'rv1'), 'active version cannot be deleted', 'Only draft');
+select app.delete_recipe_draft(:'rv2');
+select t.ok((select count(*) from recipe_versions where id = :'rv2') = 0 and (select count(*) from recipe_items where recipe_version_id = :'rv2') = 0, 'draft discarded with its items');
 select t.fails(format($$select app.produce_batch(%L, 24)$$, :'prod'), 'production blocked with no stock (atomic)', 'Insufficient');
 select t.ok((select count(*) from production_batches) = 0, 'failed production left no batch behind');
 
