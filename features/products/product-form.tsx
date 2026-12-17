@@ -13,11 +13,11 @@ import { useFormToast } from "@/components/shared/form-toast";
 import { saveProduct } from "./actions";
 
 export function ProductForm({ product, categories }: { product?: Tables<"products">; categories: { id: string; name: string }[] }) {
-  const [state, submit, pending] = useFormAction(saveProduct.bind(null, product?.id ?? null));
+  const [state, form, pending] = useFormAction(saveProduct.bind(null, product?.id ?? null));
   useFormToast(state);
   const e = state?.fieldErrors;
   return (
-    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2" noValidate>
+    <form {...form} className="grid gap-5 md:grid-cols-2" noValidate>
       <div className="space-y-2 md:col-span-2">
         <Label htmlFor="name">Nombre del producto</Label>
         <Input id="name" name="name" defaultValue={product?.name} placeholder="Galleta de chispas de chocolate" required maxLength={120} />

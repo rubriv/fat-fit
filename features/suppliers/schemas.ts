@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { UNITS } from "@/lib/domain/units";
+import { RFC_REGEX } from "@/lib/domain/sat";
 import { checkbox, decimal, money, optionalEmail, optionalText, quantity, requiredText } from "@/lib/zod-helpers";
 
 export const supplierSchema = z.object({
   name: requiredText("el nombre comercial"),
   legal_name: optionalText(200),
   tax_id: z
-    .preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().toUpperCase().regex(/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/, "RFC no válido").optional())
+    .preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), z.string().trim().toUpperCase().regex(RFC_REGEX, "RFC no válido").optional())
     .transform((v) => v ?? null),
   phone: optionalText(40),
   email: optionalEmail,

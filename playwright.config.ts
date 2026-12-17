@@ -16,6 +16,7 @@ export default defineConfig({
   },
   projects: [
     { name: "iphone", use: { ...devices["iPhone 14"], defaultBrowserType: "chromium" } },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {
     command: `npx next dev -p ${PORT}`,

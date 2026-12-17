@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Business, MemberRole } from "@/types/database";
@@ -17,6 +18,7 @@ export type TenantContext = {
 
 /** Signed-in user or redirect to /login. */
 export const requireUser = cache(async () => {
+  await io(); // session validation reads the clock (token expiry): keep it out of the static shell
   const supabase = await createClient();
   const {
     data: { user },

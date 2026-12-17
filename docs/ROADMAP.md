@@ -3,8 +3,8 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 1. Architecture | Docs, ERD, full schema + RLS as migrations, SQL integrity tests | **Done** (defaults pending confirmation) |
-| 2. Foundation | Next.js 16 + TS strict + Tailwind + shadcn/ui, Supabase SSR auth, onboarding (create business), protected layout (sidebar + mobile bottom nav), business settings, PWA manifest, CI (lint, typecheck, SQL tests) | **Code done — needs Supabase project to run end-to-end** |
-| 3. Catalogs | Products + variants + images, ingredients, suppliers + presentations + prices, customers + fiscal profiles, categories | |
+| 2. Foundation | Next.js 16 + TS strict + Tailwind + shadcn/ui, Supabase SSR auth, onboarding (create business), protected layout (sidebar + mobile bottom nav), business settings, PWA manifest, CI (lint, typecheck, SQL tests) | **Done** — verified E2E against a local Supabase stack |
+| 3. Catalogs | Products + variants + images, ingredients, suppliers + presentations + prices, customers + fiscal profiles, categories | **Done** — 18 Playwright tests (iPhone + desktop) |
 | 4. Recipes & costing | Recipe editor, versions (draft/activate/duplicate/compare), cost per unit/variant, supplier comparison, production calculator | |
 | 5. Inventory & purchases | Purchases (create/receive/cancel), lots & expiry, movements history, adjustments/waste, low-stock and expiry alerts | |
 | 6. Production & orders | Advance production, orders CRUD, produce/deliver/cancel flows with dialogs, edit produced orders (`update_produced_order`), void batch | |

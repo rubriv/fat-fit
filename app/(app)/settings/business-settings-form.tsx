@@ -12,7 +12,7 @@ import { TimezoneSelect } from "@/components/shared/timezone-select";
 import { updateBusiness } from "@/features/business/actions";
 
 export function BusinessSettingsForm({ business, canEdit }: { business: Business; canEdit: boolean }) {
-  const [state, submit, pending] = useFormAction(updateBusiness);
+  const [state, form, pending] = useFormAction(updateBusiness);
 
   useEffect(() => {
     if (!state?.message) return;
@@ -21,7 +21,7 @@ export function BusinessSettingsForm({ business, canEdit }: { business: Business
   }, [state]);
 
   return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
+    <form {...form} className="space-y-5" noValidate>
       <fieldset disabled={!canEdit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="name">Nombre</Label>

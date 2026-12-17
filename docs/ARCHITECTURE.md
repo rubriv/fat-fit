@@ -118,3 +118,11 @@ Warm artisan palette (cream `#FBF6EE`, beige `#EADBC8`, cocoa `#6B4226`, caramel
 | Expired lots silently skipped by FEFO could block production | Preview shows shortages; expiring-lots alert prompts waste write-off. |
 | Supabase free tier pauses after 7 days idle | Acceptable in development; upgrade or keep-alive before go-live. |
 | Editing a produced order | Dedicated RPC (Phase 6) that applies only the differences (see BUSINESS_RULES §7). |
+
+## 8. Implementation notes (Phases 2–3)
+
+* **Next.js 16 with Cache Components.** Every read of the session sits behind `<Suspense>`; each route segment has a `loading.tsx` so navigations are instant. `requireUser()` calls `io()` before touching the session. `proxy.ts` (formerly middleware) refreshes the Supabase cookie and guards routes.
+* **Forms** use `useFormAction` (`components/shared/use-form-action.ts`): validated server actions (Zod) that keep typed values on errors and still submit as POST before hydration, so nothing (passwords!) ever ends up in a URL. Covered by an E2E test with JavaScript disabled.
+* **Tenant scoping in queries:** RLS isolates tenants, and every query also filters by the current `business_id` because a user may belong to several businesses.
+* **Images** are resized to WebP (max 1200 px) in the browser and uploaded straight to the private `product-images` bucket under `{business_id}/products/{product_id}/`; the server action only accepts paths inside that folder.
+* **shadcn/ui** components are kept in `components/ui` (written by hand in the shadcn style because the registry host is not reachable from the build environment; `components.json` is present so `npx shadcn add` works locally).

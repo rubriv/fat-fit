@@ -9,9 +9,9 @@ import { TimezoneSelect } from "@/components/shared/timezone-select";
 import { createBusiness } from "@/features/business/actions";
 
 export function CreateBusinessForm() {
-  const [state, submit, pending] = useFormAction(createBusiness);
+  const [state, form, pending] = useFormAction(createBusiness);
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form {...form} className="space-y-4" noValidate>
       <div className="space-y-2">
         <Label htmlFor="name">Nombre del negocio</Label>
         <Input id="name" name="name" placeholder="Ej. FatFit Galletas" required maxLength={120} />

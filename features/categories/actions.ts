@@ -15,8 +15,8 @@ export async function createCategory(_prev: FormState, formData: FormData): Prom
   if (!parsed.success) return invalid(parsed.error);
   const supabase = await createClient();
   const { error } = await supabase.from("categories").insert({ ...parsed.data, business_id: business.id });
-  if (error) return { ok: false, message: toUserMessage(error, "No se pudo crear la categoría.") };
-  revalidatePath("/settings/categories");
+  if (error) return { ok: false, message: error.code === "23505" ? "Ya existe esa categoría." : toUserMessage(error, "No se pudo crear la categoría.") };
+  revalidatePath("/", "layout");
   return { ok: true, message: "Categoría creada." };
 }
 

@@ -21,11 +21,11 @@ type Props = {
 };
 
 export function IngredientForm({ ingredient, categories, unitLocked = false, defaultKind = "ingredient" }: Props) {
-  const [state, submit, pending] = useFormAction(saveIngredient.bind(null, ingredient?.id ?? null));
+  const [state, form, pending] = useFormAction(saveIngredient.bind(null, ingredient?.id ?? null));
   useFormToast(state);
   const e = state?.fieldErrors;
   return (
-    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2" noValidate>
+    <form {...form} className="grid gap-5 md:grid-cols-2" noValidate>
       <div className="space-y-2 md:col-span-2">
         <Label htmlFor="name">Nombre</Label>
         <Input id="name" name="name" defaultValue={ingredient?.name} required maxLength={120} />

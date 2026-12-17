@@ -9,9 +9,9 @@ import { FieldError, FormMessage } from "@/components/shared/form-message";
 import { signIn } from "../actions";
 
 export function LoginForm({ next }: { next?: string }) {
-  const [state, submit, pending] = useFormAction(signIn);
+  const [state, form, pending] = useFormAction(signIn);
   return (
-    <form onSubmit={submit} className="space-y-4" noValidate>
+    <form {...form} className="space-y-4" noValidate>
       <input type="hidden" name="next" value={next ?? ""} />
       <div className="space-y-2">
         <Label htmlFor="email">Correo</Label>

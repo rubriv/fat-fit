@@ -35,3 +35,21 @@ jobs:
       - run: bash supabase/tests/run.sh | tee out.txt
         env: { PGHOST: localhost, PGUSER: postgres, PGPASSWORD: postgres }
       - run: grep -q "ALL TESTS PASSED" out.txt
+
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx supabase start
+      - name: Write local env
+        run: |
+          eval "$(npx supabase status -o env)"
+          echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> .env.local
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> .env.local
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

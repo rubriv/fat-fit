@@ -19,7 +19,7 @@ type Ingredient = { id: string; name: string; base_unit: Unit };
 export function AddPresentationDialog({ supplierId, ingredients }: { supplierId: string; ingredients: Ingredient[] }) {
   const [open, setOpen] = useState(false);
   const [ingredientId, setIngredientId] = useState("");
-  const [state, submit, pending] = useFormAction(addPresentation.bind(null, supplierId), { onSuccess: () => setOpen(false) });
+  const [state, form, pending] = useFormAction(addPresentation.bind(null, supplierId), { onSuccess: () => setOpen(false) });
   useFormToast(state);
 
   const ing = ingredients.find((i) => i.id === ingredientId);
@@ -37,7 +37,7 @@ export function AddPresentationDialog({ supplierId, ingredients }: { supplierId:
         {ingredients.length === 0 ? (
           <p className="text-sm text-muted-foreground">Primero da de alta ingredientes.</p>
         ) : (
-          <form onSubmit={submit} className="grid gap-4" noValidate>
+          <form {...form} className="grid gap-4" noValidate>
             <div className="space-y-2">
               <Label htmlFor="ingredient_id">Ingrediente</Label>
               <NativeSelect id="ingredient_id" name="ingredient_id" value={ingredientId} onChange={(ev) => setIngredientId(ev.target.value)} required>

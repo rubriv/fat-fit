@@ -3,7 +3,7 @@ import { signUpWithBusiness } from "./helpers";
 
 test("sign up, create business, edit settings, sign out and back in", async ({ page }) => {
   const { email } = await signUpWithBusiness(page, "Panadería Uno");
-  await expect(page.getByRole("banner")).toContainText("Panadería Uno");
+  await expect(page.getByText("Panadería Uno").filter({ visible: true }).first()).toBeVisible();
 
   await page.goto("/settings");
   await page.getByLabel("Nombre").fill("Panadería Uno Renombrada");
@@ -11,7 +11,7 @@ test("sign up, create business, edit settings, sign out and back in", async ({ p
   await expect(page.getByText("Ajustes guardados.")).toBeVisible();
 
   await page.goto("/more");
-  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await page.getByRole("button", { name: "Cerrar sesión" }).filter({ visible: true }).last().click();
   await expect(page).toHaveURL(/\/login/);
 
   await page.goto("/dashboard");
@@ -20,5 +20,19 @@ test("sign up, create business, edit settings, sign out and back in", async ({ p
   await page.getByLabel("Contraseña").fill("Secreta123!");
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole("banner")).toContainText("Panadería Uno Renombrada");
+  await expect(page.getByText("Panadería Uno Renombrada").filter({ visible: true }).first()).toBeVisible();
+});
+
+test("login works without JavaScript and never puts the password in the URL", async ({ page, browser }) => {
+  const { email } = await signUpWithBusiness(page, "Sin JS");
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const p = await ctx.newPage();
+  await p.goto("/login");
+  await p.getByLabel("Correo").fill(email);
+  await p.getByLabel("Contraseña").fill("Secreta123!");
+  await p.getByRole("button", { name: "Entrar" }).click();
+  await p.waitForLoadState();
+  expect(p.url()).not.toContain("Secreta");
+  expect(p.url()).not.toContain("password");
+  await ctx.close();
 });

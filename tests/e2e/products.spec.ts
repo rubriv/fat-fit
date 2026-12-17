@@ -49,6 +49,8 @@ test("product with variants, packaging and photo", async ({ page }) => {
   await expect(page.getByText("Imagen actualizada.")).toBeVisible();
   await expect(page.getByRole("img", { name: "Galleta de chispas" })).toBeVisible();
 
+  if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/producto-${test.info().project.name}.png`, fullPage: true });
+
   await page.goto("/products");
   await expect(page.getByText("2 presentaciones · desde $130.00")).toBeVisible();
 });

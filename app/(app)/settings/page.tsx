@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ChevronRight, Tags } from "lucide-react";
 import { requireTenant, canManageBusiness } from "@/lib/tenant";
 import { PageHeader } from "@/components/layout/page-header";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +34,11 @@ export default async function SettingsPage() {
             <p className="break-all">{email}</p>
             <Badge>{ROLE_LABEL[role]}</Badge>
             <p className="text-xs text-muted-foreground">Moneda: {business.currency}</p>
+          </CardContent>
+          <CardContent className="border-t border-border pt-4">
+            <Link href="/settings/categories" className="flex items-center gap-3 rounded-xl px-1 py-2 text-sm font-medium hover:bg-accent">
+              <Tags className="size-4 text-primary" /> <span className="flex-1">Categorías</span> <ChevronRight className="size-4 text-muted-foreground" />
+            </Link>
           </CardContent>
         </Card>
       </div>

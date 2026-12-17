@@ -2,18 +2,27 @@
 
 Multi-tenant bakery management for small cookie businesses: products & variants, recipes with versioned costing, suppliers & price history, purchases, lot/FEFO inventory, advance and order-based production, orders, payments, CFDI invoice tracking, expenses and reports. Spanish (es-MX) UI, installable on iPhone as a PWA.
 
-Stack: Next.js 16 (App Router, Cache Components, TypeScript strict) · Tailwind CSS 4 · shadcn/ui-style components · Lucide · Supabase (Postgres, Auth, Storage, RLS) · Vercel · Vitest · Playwright (Phase 8).
+Stack: Next.js 16 (App Router, Cache Components, TypeScript strict) · Tailwind CSS 4 · shadcn/ui-style components · Lucide · Supabase (Postgres, Auth, Storage, RLS) · Vercel · Vitest · Playwright.
 
 ## Status
 | Phase | |
 |---|---|
 | 1. Architecture | Done — see `docs/` |
-| 2. Foundation | Done in code: auth, onboarding, tenant context, layout, settings, PWA. Needs a Supabase project to run end-to-end. |
-| 3+ | See [docs/ROADMAP.md](docs/ROADMAP.md) |
+| 2. Foundation | Done: auth, onboarding, tenant context, layout, settings, PWA |
+| 3. Catalogs | Done: ingredients, suppliers + price history, products + variants + packaging + photos, customers + fiscal profiles, categories |
+| 4+ | See [docs/ROADMAP.md](docs/ROADMAP.md) |
 
 Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [BUSINESS_RULES](docs/BUSINESS_RULES.md) · [ROADMAP](docs/ROADMAP.md)
 
-## Getting started
+## Local development (full stack, needs Docker)
+```bash
+npx supabase start          # Postgres + Auth + Storage + REST, applies migrations
+npx supabase status -o env  # copy API_URL / ANON_KEY into .env.local
+npm run dev
+npm run test:e2e            # Playwright against the local stack
+```
+
+## Getting started (hosted)
 1. Create a Supabase project (free tier).
 2. In **Project Settings → API → Exposed schemas**, add `app` (the RPC schema).
 3. Apply migrations: `npx supabase link --project-ref <ref>` then `npx supabase db push`.
@@ -29,6 +38,8 @@ The Supabase **service-role key is never used by the app**.
 | `npm run dev` / `build` / `start` | Next.js |
 | `npm run lint` / `typecheck` | ESLint, `tsc --noEmit` |
 | `npm test` | Vitest unit tests (`tests/unit`) |
+| `npm run test:e2e` | Playwright (iPhone 14 + desktop Chrome) against local Supabase |
+| `npm run gen:types` | Regenerate `types/database.generated.ts` from the local DB |
 | `npm run test:sql` | Applies all migrations to a fresh Postgres DB and runs `supabase/tests/integrity.sql` (tenant isolation, FEFO, idempotency, reversals). Uses `PGHOST`/`PGUSER`/`PGPASSWORD`. |
 
 ## Layout

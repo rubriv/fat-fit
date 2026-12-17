@@ -13,7 +13,7 @@ import { recordPrice } from "./actions";
 
 export function RecordPriceDialog({ supplierIngredientId, presentation }: { supplierIngredientId: string; presentation: string }) {
   const [open, setOpen] = useState(false);
-  const [state, submit, pending] = useFormAction(recordPrice, { onSuccess: () => setOpen(false) });
+  const [state, form, pending] = useFormAction(recordPrice, { onSuccess: () => setOpen(false) });
   useFormToast(state);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -23,7 +23,7 @@ export function RecordPriceDialog({ supplierIngredientId, presentation }: { supp
       <DialogContent>
         <DialogTitle>Nuevo precio</DialogTitle>
         <DialogDescription>{presentation}. El precio anterior se conserva en el historial.</DialogDescription>
-        <form onSubmit={submit} className="grid gap-4" noValidate>
+        <form {...form} className="grid gap-4" noValidate>
           <input type="hidden" name="supplier_ingredient_id" value={supplierIngredientId} />
           <div className="space-y-2">
             <Label htmlFor={`price-${supplierIngredientId}`}>Precio por paquete</Label>

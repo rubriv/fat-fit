@@ -16,7 +16,7 @@ import { saveVariant } from "./actions";
 
 export function VariantDialog({ productId, unitLabel, variant }: { productId: string; unitLabel: string; variant?: Tables<"product_variants"> }) {
   const [open, setOpen] = useState(false);
-  const [state, submit, pending] = useFormAction(saveVariant.bind(null, productId, variant?.id ?? null), { onSuccess: () => setOpen(false) });
+  const [state, form, pending] = useFormAction(saveVariant.bind(null, productId, variant?.id ?? null), { onSuccess: () => setOpen(false) });
   useFormToast(state);
   const e = state?.fieldErrors;
   return (
@@ -27,7 +27,7 @@ export function VariantDialog({ productId, unitLabel, variant }: { productId: st
       <DialogContent>
         <DialogTitle>{variant ? "Editar presentación" : "Nueva presentación"}</DialogTitle>
         <DialogDescription>Cómo se vende: por ejemplo “Caja de 12”. Todas las presentaciones usan la misma receta.</DialogDescription>
-        <form onSubmit={submit} className="grid gap-4" noValidate>
+        <form {...form} className="grid gap-4" noValidate>
           <div className="space-y-2">
             <Label htmlFor="v-name">Nombre</Label>
             <Input id="v-name" name="name" defaultValue={variant?.name} placeholder="Caja de 12" />

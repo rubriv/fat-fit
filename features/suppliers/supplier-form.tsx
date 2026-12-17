@@ -12,7 +12,7 @@ import { useFormToast } from "@/components/shared/form-toast";
 import { saveSupplier } from "./actions";
 
 export function SupplierForm({ supplier }: { supplier?: Tables<"suppliers"> }) {
-  const [state, submit, pending] = useFormAction(saveSupplier.bind(null, supplier?.id ?? null));
+  const [state, form, pending] = useFormAction(saveSupplier.bind(null, supplier?.id ?? null));
   useFormToast(state);
   const e = state?.fieldErrors;
   const field = (name: keyof Tables<"suppliers">, label: string, props: React.ComponentProps<"input"> = {}) => (
@@ -23,7 +23,7 @@ export function SupplierForm({ supplier }: { supplier?: Tables<"suppliers"> }) {
     </div>
   );
   return (
-    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2" noValidate>
+    <form {...form} className="grid gap-5 md:grid-cols-2" noValidate>
       {field("name", "Nombre comercial", { required: true, maxLength: 120 })}
       {field("contact_person", "Persona de contacto")}
       {field("phone", "Teléfono", { type: "tel", inputMode: "tel" })}
