@@ -10,9 +10,13 @@ Stack: Next.js 16 (App Router, Cache Components, TypeScript strict) · Tailwind 
 | 1. Architecture | Done — see `docs/` |
 | 2. Foundation | Done: auth, onboarding, tenant context, layout, settings, PWA |
 | 3. Catalogs | Done: ingredients, suppliers + price history, products + variants + packaging + photos, customers + fiscal profiles, categories |
-| 4+ | See [docs/ROADMAP.md](docs/ROADMAP.md) |
+| 4. Recipes & costing | Done: versioned recipes, cost per piece/box, cheapest supplier, margins, production calculator |
+| 5. Inventory & purchases | Done: purchases → lots with expiry, FEFO, movements, waste/adjustments, alerts |
+| 6. Production & orders | Done: advance batches (void), orders produced from stock first, deliver, cancel with inventory decisions |
+| 7. Administration | Done: payments + receivables, invoice tracking with PDF/XML, expenses, dashboard, reports + CSV |
+| 8. Quality & deploy | Done: tenant-isolation suite on real Supabase, security headers, [deploy guide](docs/DEPLOY.md) |
 
-Docs: [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [BUSINESS_RULES](docs/BUSINESS_RULES.md) · [ROADMAP](docs/ROADMAP.md)
+Docs: [DEPLOY](docs/DEPLOY.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [DATABASE](docs/DATABASE.md) · [BUSINESS_RULES](docs/BUSINESS_RULES.md) · [ROADMAP](docs/ROADMAP.md)
 
 ## Local development (full stack, needs Docker)
 ```bash
@@ -39,6 +43,7 @@ The Supabase **service-role key is never used by the app**.
 | `npm run lint` / `typecheck` | ESLint, `tsc --noEmit` |
 | `npm test` | Vitest unit tests (`tests/unit`) |
 | `npm run test:e2e` | Playwright (iPhone 14 + desktop Chrome) against local Supabase |
+| `npm run test:integration` | Tenant isolation against the local Supabase stack (Auth, REST, Storage) |
 | `npm run gen:types` | Regenerate `types/database.generated.ts` from the local DB |
 | `npm run test:sql` | Applies all migrations to a fresh Postgres DB and runs `supabase/tests/integrity.sql` (tenant isolation, FEFO, idempotency, reversals). Uses `PGHOST`/`PGUSER`/`PGPASSWORD`. |
 

@@ -52,6 +52,7 @@ jobs:
           eval "$(npx supabase status -o env)"
           echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL" >> .env.local
           echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY" >> .env.local
+      - run: npm run test:integration
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:sql": "bash supabase/tests/run.sh",
     "gen:types": "supabase gen types typescript --local --schema public,app > types/database.generated.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

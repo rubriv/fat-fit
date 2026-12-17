@@ -36,3 +36,20 @@ test("login works without JavaScript and never puts the password in the URL", as
   expect(p.url()).not.toContain("password");
   await ctx.close();
 });
+
+test("security headers are sent", async ({ request }) => {
+  const res = await request.get("/login");
+  const h = res.headers();
+  expect(h["x-frame-options"]).toBe("DENY");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(h["x-powered-by"]).toBeUndefined();
+});
+
+test("protected pages and exports require a session", async ({ request }) => {
+  for (const url of ["/orders", "/reports/export?kind=sales"]) {
+    const res = await request.get(url, { maxRedirects: 0 });
+    expect([302, 303, 307, 308], url).toContain(res.status());
+    expect(res.headers()["location"], url).toContain("/login");
+  }
+});
