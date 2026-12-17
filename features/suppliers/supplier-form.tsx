@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
 import type { Tables } from "@/types/database";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +12,7 @@ import { useFormToast } from "@/components/shared/form-toast";
 import { saveSupplier } from "./actions";
 
 export function SupplierForm({ supplier }: { supplier?: Tables<"suppliers"> }) {
-  const [state, action] = useActionState(saveSupplier.bind(null, supplier?.id ?? null), null);
+  const [state, submit, pending] = useFormAction(saveSupplier.bind(null, supplier?.id ?? null));
   useFormToast(state);
   const e = state?.fieldErrors;
   const field = (name: keyof Tables<"suppliers">, label: string, props: React.ComponentProps<"input"> = {}) => (
@@ -23,7 +23,7 @@ export function SupplierForm({ supplier }: { supplier?: Tables<"suppliers"> }) {
     </div>
   );
   return (
-    <form action={action} className="grid gap-5 md:grid-cols-2" noValidate>
+    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2" noValidate>
       {field("name", "Nombre comercial", { required: true, maxLength: 120 })}
       {field("contact_person", "Persona de contacto")}
       {field("phone", "Teléfono", { type: "tel", inputMode: "tel" })}
@@ -40,7 +40,7 @@ export function SupplierForm({ supplier }: { supplier?: Tables<"suppliers"> }) {
       </div>
       <CheckboxCard name="is_active" defaultChecked={supplier?.is_active ?? true} title="Activo" />
       <div className="md:col-span-2">
-        <SubmitButton>{supplier ? "Guardar cambios" : "Crear proveedor"}</SubmitButton>
+        <SubmitButton pending={pending}>{supplier ? "Guardar cambios" : "Crear proveedor"}</SubmitButton>
       </div>
     </form>
   );

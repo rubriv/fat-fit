@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -18,11 +19,8 @@ type Ingredient = { id: string; name: string; base_unit: Unit };
 export function AddPresentationDialog({ supplierId, ingredients }: { supplierId: string; ingredients: Ingredient[] }) {
   const [open, setOpen] = useState(false);
   const [ingredientId, setIngredientId] = useState("");
-  const [state, action] = useActionState(addPresentation.bind(null, supplierId), null);
+  const [state, submit, pending] = useFormAction(addPresentation.bind(null, supplierId), { onSuccess: () => setOpen(false) });
   useFormToast(state);
-  useEffect(() => {
-    if (state?.ok) setOpen(false);
-  }, [state]);
 
   const ing = ingredients.find((i) => i.id === ingredientId);
   const units = ing ? compatibleUnits(ing.base_unit) : [];
@@ -39,7 +37,7 @@ export function AddPresentationDialog({ supplierId, ingredients }: { supplierId:
         {ingredients.length === 0 ? (
           <p className="text-sm text-muted-foreground">Primero da de alta ingredientes.</p>
         ) : (
-          <form action={action} className="grid gap-4" noValidate>
+          <form onSubmit={submit} className="grid gap-4" noValidate>
             <div className="space-y-2">
               <Label htmlFor="ingredient_id">Ingrediente</Label>
               <NativeSelect id="ingredient_id" name="ingredient_id" value={ingredientId} onChange={(ev) => setIngredientId(ev.target.value)} required>
@@ -78,7 +76,7 @@ export function AddPresentationDialog({ supplierId, ingredients }: { supplierId:
                 <Input id="supplier_code" name="supplier_code" />
               </div>
             </div>
-            <SubmitButton>Agregar</SubmitButton>
+            <SubmitButton pending={pending}>Agregar</SubmitButton>
           </form>
         )}
       </DialogContent>

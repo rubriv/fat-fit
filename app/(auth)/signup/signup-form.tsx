@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
 import Link from "next/link";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,10 +9,10 @@ import { FieldError, FormMessage } from "@/components/shared/form-message";
 import { signUp } from "../actions";
 
 export function SignupForm() {
-  const [state, action] = useActionState(signUp, null);
+  const [state, submit, pending] = useFormAction(signUp);
   if (state?.ok) return <FormMessage state={state} />;
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form onSubmit={submit} className="space-y-4" noValidate>
       <div className="space-y-2">
         <Label htmlFor="fullName">Tu nombre</Label>
         <Input id="fullName" name="fullName" autoComplete="name" required />
@@ -29,7 +29,7 @@ export function SignupForm() {
         <FieldError errors={state?.fieldErrors?.password} />
       </div>
       <FormMessage state={state} />
-      <SubmitButton className="w-full" pendingText="Creando…">Crear cuenta</SubmitButton>
+      <SubmitButton pending={pending} className="w-full" pendingText="Creando…">Crear cuenta</SubmitButton>
       <p className="text-center text-sm text-muted-foreground">
         ¿Ya tienes cuenta?{" "}
         <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">Entrar</Link>

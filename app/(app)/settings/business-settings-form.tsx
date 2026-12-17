@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import type { Business } from "@/types/database";
 import { Input } from "@/components/ui/input";
@@ -11,7 +12,7 @@ import { TimezoneSelect } from "@/components/shared/timezone-select";
 import { updateBusiness } from "@/features/business/actions";
 
 export function BusinessSettingsForm({ business, canEdit }: { business: Business; canEdit: boolean }) {
-  const [state, action] = useActionState(updateBusiness, null);
+  const [state, submit, pending] = useFormAction(updateBusiness);
 
   useEffect(() => {
     if (!state?.message) return;
@@ -20,7 +21,7 @@ export function BusinessSettingsForm({ business, canEdit }: { business: Business
   }, [state]);
 
   return (
-    <form action={action} className="space-y-5" noValidate>
+    <form onSubmit={submit} className="space-y-5" noValidate>
       <fieldset disabled={!canEdit} className="space-y-5">
         <div className="space-y-2">
           <Label htmlFor="name">Nombre</Label>
@@ -46,7 +47,7 @@ export function BusinessSettingsForm({ business, canEdit }: { business: Business
         />
       </fieldset>
       {canEdit ? (
-        <SubmitButton>Guardar cambios</SubmitButton>
+        <SubmitButton pending={pending}>Guardar cambios</SubmitButton>
       ) : (
         <p className="text-sm text-muted-foreground">Solo el dueño o un administrador puede cambiar estos ajustes.</p>
       )}

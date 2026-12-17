@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
 import type { Tables } from "@/types/database";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,11 +21,11 @@ type Props = {
 };
 
 export function IngredientForm({ ingredient, categories, unitLocked = false, defaultKind = "ingredient" }: Props) {
-  const [state, action] = useActionState(saveIngredient.bind(null, ingredient?.id ?? null), null);
+  const [state, submit, pending] = useFormAction(saveIngredient.bind(null, ingredient?.id ?? null));
   useFormToast(state);
   const e = state?.fieldErrors;
   return (
-    <form action={action} className="grid gap-5 md:grid-cols-2" noValidate>
+    <form onSubmit={submit} className="grid gap-5 md:grid-cols-2" noValidate>
       <div className="space-y-2 md:col-span-2">
         <Label htmlFor="name">Nombre</Label>
         <Input id="name" name="name" defaultValue={ingredient?.name} required maxLength={120} />
@@ -72,7 +72,7 @@ export function IngredientForm({ ingredient, categories, unitLocked = false, def
       <CheckboxCard name="tracks_expiration" defaultChecked={ingredient?.tracks_expiration ?? false} title="Controlar caducidad" description="Pide fecha de caducidad al recibir compras y avisa antes de que venza." />
       <CheckboxCard name="is_active" defaultChecked={ingredient?.is_active ?? true} title="Activo" description="Los inactivos no aparecen para recetas ni compras nuevas." />
       <div className="md:col-span-2">
-        <SubmitButton>{ingredient ? "Guardar cambios" : "Crear ingrediente"}</SubmitButton>
+        <SubmitButton pending={pending}>{ingredient ? "Guardar cambios" : "Crear ingrediente"}</SubmitButton>
       </div>
     </form>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useFormAction } from "@/components/shared/use-form-action";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,11 +13,8 @@ import { recordPrice } from "./actions";
 
 export function RecordPriceDialog({ supplierIngredientId, presentation }: { supplierIngredientId: string; presentation: string }) {
   const [open, setOpen] = useState(false);
-  const [state, action] = useActionState(recordPrice, null);
+  const [state, submit, pending] = useFormAction(recordPrice, { onSuccess: () => setOpen(false) });
   useFormToast(state);
-  useEffect(() => {
-    if (state?.ok) setOpen(false);
-  }, [state]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -25,14 +23,14 @@ export function RecordPriceDialog({ supplierIngredientId, presentation }: { supp
       <DialogContent>
         <DialogTitle>Nuevo precio</DialogTitle>
         <DialogDescription>{presentation}. El precio anterior se conserva en el historial.</DialogDescription>
-        <form action={action} className="grid gap-4" noValidate>
+        <form onSubmit={submit} className="grid gap-4" noValidate>
           <input type="hidden" name="supplier_ingredient_id" value={supplierIngredientId} />
           <div className="space-y-2">
             <Label htmlFor={`price-${supplierIngredientId}`}>Precio por paquete</Label>
             <Input id={`price-${supplierIngredientId}`} name="package_price" inputMode="decimal" autoFocus />
             <FieldError errors={state?.fieldErrors?.package_price} />
           </div>
-          <SubmitButton>Guardar precio</SubmitButton>
+          <SubmitButton pending={pending}>Guardar precio</SubmitButton>
         </form>
       </DialogContent>
     </Dialog>
