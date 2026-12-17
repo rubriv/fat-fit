@@ -12,7 +12,7 @@ export type NavItem = {
   mobile?: boolean; // shown in the bottom bar
 };
 
-export const CURRENT_PHASE = 4;
+export const CURRENT_PHASE = 5;
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Inicio", icon: LayoutDashboard, phase: 2, mobile: true },

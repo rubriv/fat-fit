@@ -132,3 +132,9 @@ Warm artisan palette (cream `#FBF6EE`, beige `#EADBC8`, cocoa `#6B4226`, caramel
 - Live numbers come from `lib/domain/costing.ts` (pure, unit-tested) and mirror the SQL views `recipe_version_costs` / `variant_costs`, which feed lists and the product page.
 - Writes: drafts are created, activated and discarded only through `app.*` RPCs; draft yield/notes and items are plain table writes guarded by RLS and the frozen-version trigger.
 - Migration 0009 adds draft discarding and the one-open-draft index; 0010 adds `ingredient_current_cost` so recipes have a cost before the first purchase.
+
+### Phase 5: inventory and purchases
+- `/purchases`: list (filter `?state=`), `/purchases/new` (header only), `/purchases/[id]` (items, totals, receive, cancel with reason). Items can come from a supplier presentation (prefills content and last price) or be entered manually.
+- Receiving and cancelling go through `app.receive_purchase` / `app.cancel_purchase`; a received purchase is read-only and corrections are inventory movements.
+- `/inventory` reads `ingredient_stock` and `expiring_lots` (warning window `EXPIRY_WARNING_DAYS` = 7); `/inventory/[id]` shows lots, paginated movements and the adjustment form (`app.record_inventory_adjustment`, reason required).
+- `lib/domain/purchases.ts` mirrors the purchase_items generated columns and the receive cost formula for previews; `lib/domain/dates.ts` computes "today" in the business timezone.
