@@ -59,3 +59,6 @@ jobs:
           name: playwright-results
           path: test-results/
           retention-days: 7
+      - name: Print failure context
+        if: failure()
+        run: find test-results -name error-context.md -exec sh -c 'echo "=== $1"; sed -n "/Page snapshot/,\$p" "$1" | head -150' _ {} \;
