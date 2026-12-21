@@ -75,7 +75,7 @@ test("advance production, order from stock + production, deliver and cancel", as
   // second order, for an occasional customer typed by name: produced then cancelled, ingredients go back
   await page.goto("/orders/new");
   await page.getByRole("combobox", { name: "Cliente" }).fill("Doña Rosa");
-  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Clientes" }).getByRole("option")).toHaveCount(0);
   await expect(page.getByText(/Cliente ocasional/)).toBeVisible();
   // an order needs at least one product
   await page.getByRole("button", { name: "Crear pedido" }).click();
