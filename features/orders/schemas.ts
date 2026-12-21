@@ -26,6 +26,7 @@ export const orderItemSchema = z
     quantity: quantity("La cantidad"),
     unit_price: money("El precio"),
     discount: money("El descuento").default(0),
+    notes: optionalText(300),
   })
   .refine((v) => v.quantity * v.unit_price - v.discount >= 0, { path: ["discount"], message: "El descuento es mayor que el importe" });
 

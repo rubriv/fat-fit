@@ -511,14 +511,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "business_id": string,"cost_snapshot": number | null,"discount": number,"id": string,"line_total": number | null,"order_id": string,"product_id": string,"product_units": number | null,"quantity": number,"unit_cost_snapshot": number | null,"unit_price": number,"units_per_variant": number,"variant_id": string
+                    "business_id": string,"cost_snapshot": number | null,"discount": number,"id": string,"line_total": number | null,"notes": string | null,"order_id": string,"product_id": string,"product_units": number | null,"quantity": number,"unit_cost_snapshot": number | null,"unit_price": number,"units_per_variant": number,"variant_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "business_id": string,"cost_snapshot"?: number | null,"discount"?: number,"id"?: string,"line_total"?: never,"order_id": string,"product_id": string,"product_units"?: never,"quantity": number,"unit_cost_snapshot"?: number | null,"unit_price": number,"units_per_variant": number,"variant_id": string
+                    "business_id": string,"cost_snapshot"?: number | null,"discount"?: number,"id"?: string,"line_total"?: never,"notes"?: string | null,"order_id": string,"product_id": string,"product_units"?: never,"quantity": number,"unit_cost_snapshot"?: number | null,"unit_price": number,"units_per_variant": number,"variant_id": string
                   }
                   Update: {
-                    "business_id"?: string,"cost_snapshot"?: number | null,"discount"?: number,"id"?: string,"line_total"?: never,"order_id"?: string,"product_id"?: string,"product_units"?: never,"quantity"?: number,"unit_cost_snapshot"?: number | null,"unit_price"?: number,"units_per_variant"?: number,"variant_id"?: string
+                    "business_id"?: string,"cost_snapshot"?: number | null,"discount"?: number,"id"?: string,"line_total"?: never,"notes"?: string | null,"order_id"?: string,"product_id"?: string,"product_units"?: never,"quantity"?: number,"unit_cost_snapshot"?: number | null,"unit_price"?: number,"units_per_variant"?: number,"variant_id"?: string
                   }
                   Relationships: [
                     {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, Plus, Send, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Plus, Send, StickyNote, Trash2 } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
 import type { IdParams, SearchParams } from "@/lib/page-props";
 import { getOrder, getProductionNeeds, listCustomerOptions, listVariantOptions } from "@/features/orders/queries";
@@ -51,7 +51,7 @@ export default async function OrderPage({ params, searchParams }: { params: IdPa
   const hasBatches = fulfillments.some((f) => f.batch_id);
   const shareText = [
     `Hola${order.customer?.name ? ` ${order.customer.name.split(" ")[0]}` : ""}, este es tu pedido #${order.order_number} de ${business.name}:`,
-    ...items.map((i) => `• ${Number(i.quantity)} × ${i.variant?.product?.name ?? ""} · ${i.variant?.name ?? ""}: ${formatMoney(Number(i.line_total), cur)}`),
+    ...items.map((i) => `• ${Number(i.quantity)} × ${i.variant?.product?.name ?? ""} · ${i.variant?.name ?? ""}: ${formatMoney(Number(i.line_total), cur)}${i.notes ? ` (${i.notes})` : ""}`),
     `Total: ${formatMoney(total, cur)}`,
     ...(balance > 0 && balance < total ? [`Saldo por pagar: ${formatMoney(balance, cur)}`] : []),
     ...(order.delivery_at ? [`Entrega: ${formatDateTime(order.delivery_at, tz)}`] : []),
@@ -119,10 +119,11 @@ export default async function OrderPage({ params, searchParams }: { params: IdPa
                             {formatMoney(Number(i.unit_price), cur)} c/u{Number(i.discount) > 0 ? ` · desc. ${formatMoney(Number(i.discount), cur)}` : ""} · {Number(i.product_units)} {i.variant?.product?.unit_label}s
                             {i.cost_snapshot !== null ? ` · costo ${formatMoney(Number(i.cost_snapshot), cur)}` : ""}
                           </p>
+                          {i.notes ? <p className="mt-1 flex items-start gap-1.5 text-[13px] text-ink-soft"><StickyNote className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />{i.notes}</p> : null}
                         </div>
                         <div className="flex items-center gap-1">
                           <p className="font-semibold">{formatMoney(Number(i.line_total), cur)}</p>
-                          {pending ? <ConfirmAction action={removeOrderItem.bind(null, order.id, i.id)} title="¿Quitar del pedido?" description={label} confirmLabel="Quitar" triggerLabel={<X aria-label={`Quitar ${label}`} />} variant="ghost" size="sm" /> : null}
+                          {pending ? <ConfirmAction action={removeOrderItem.bind(null, order.id, i.id)} title="¿Quitar del pedido?" description={label} confirmLabel="Quitar" triggerLabel={<Trash2 aria-label={`Quitar ${label}`} />} variant="ghost" size="sm" /> : null}
                         </div>
                       </li>
                     );
