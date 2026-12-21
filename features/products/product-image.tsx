@@ -59,7 +59,7 @@ export function ProductImage({ businessId, productId, imageUrl, name }: { busine
 
   return (
     <div className="flex items-center gap-4">
-      <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-border bg-secondary">
+      <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-[#f3efea]">
         {imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- signed URL from Supabase Storage
           <img src={imageUrl} alt={name} className="size-full object-cover" />

@@ -32,7 +32,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
       ) : (
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-subtle text-left text-xs text-muted-foreground">
+            <thead className="whitespace-nowrap bg-subtle text-left text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold sm:px-5">Nombre</th>
                 <th scope="col" className="hidden px-3 py-3 font-semibold lg:table-cell">Categoría</th>
@@ -51,15 +51,15 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
                   : null;
                 return (
                   <tr key={r.id} className="relative hover:bg-subtle">
-                    <th scope="row" className="px-4 py-3 text-left font-normal sm:px-5">
+                    <th scope="row" className="min-w-[10rem] px-4 py-3 text-left font-normal sm:px-5">
                       <Link href={`/ingredients/${r.id}`} className="block font-semibold after:absolute after:inset-0">{r.name}</Link>
                       <span className="block text-xs text-muted-foreground">{INGREDIENT_KIND_LABEL[r.kind]}<span className="lg:hidden">{r.category?.name ? ` · ${r.category.name}` : ""}</span></span>
                     </th>
                     <td className="hidden px-3 py-3 text-muted-foreground lg:table-cell">{r.category?.name ?? "—"}</td>
                     <td className="px-3 py-3 text-right sm:pr-5 md:pr-3">
-                      <span className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:justify-end sm:gap-2">
+                      <span className="flex flex-col items-end gap-1 xl:flex-row xl:items-center xl:justify-end xl:gap-2">
+                        <span className="whitespace-nowrap font-semibold xl:order-last">{formatQty(r.stock.quantity, r.base_unit)}</span>
                         {status}
-                        <span className="font-semibold">{formatQty(r.stock.quantity, r.base_unit)}</span>
                       </span>
                     </td>
                     <td className="hidden px-3 py-3 text-right text-muted-foreground md:table-cell">{min > 0 ? formatQty(min, r.base_unit) : "—"}</td>

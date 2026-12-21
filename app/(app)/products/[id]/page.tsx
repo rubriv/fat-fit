@@ -37,11 +37,11 @@ export default async function ProductPage({ params }: { params: IdParams }) {
       <PageHeader title={product.name} />
       {recipe ? (
         <div className="mb-4 grid grid-cols-2 gap-3 sm:max-w-md">
-          <div className="rounded-[1.25rem] bg-card p-4 shadow-[0_1px_2px_rgba(23,23,26,0.06)]">
+          <div className="rounded-[14px] border border-border bg-card p-4">
             <p className="text-[13px] font-medium text-muted-foreground">Costo por {product.unit_label}</p>
             <p className="text-xl font-extrabold">{formatMoney(Number(recipe.unit_cost ?? 0), cur)}</p>
           </div>
-          <Link href={`/products/${product.id}/recipe`} className="rounded-[1.25rem] bg-card p-4 shadow-[0_1px_2px_rgba(23,23,26,0.06)] hover:bg-accent">
+          <Link href={`/products/${product.id}/recipe`} className="rounded-[14px] border border-border bg-card p-4 transition-colors hover:bg-subtle">
             <p className="text-[13px] font-medium text-muted-foreground">Receta activa</p>
             <p className="text-xl font-extrabold text-primary">v{recipe.version_no} ›</p>
           </Link>
@@ -69,7 +69,7 @@ export default async function ProductPage({ params }: { params: IdParams }) {
               ) : (
                 <ul className="space-y-3">
                   {variants.map((v) => (
-                    <li key={v.id} className="rounded-2xl bg-muted p-3.5">
+                    <li key={v.id} className="rounded-xl border border-border bg-subtle p-3.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="font-bold">{v.name}</p>

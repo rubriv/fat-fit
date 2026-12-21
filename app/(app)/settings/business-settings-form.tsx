@@ -10,6 +10,7 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { FieldError } from "@/components/shared/form-message";
 import { TimezoneSelect } from "@/components/shared/timezone-select";
 import { updateBusiness } from "@/features/business/actions";
+import { CheckboxCard } from "@/components/shared/checkbox-card";
 
 export function BusinessSettingsForm({ business, canEdit }: { business: Business; canEdit: boolean }) {
   const [state, form, pending] = useFormAction(updateBusiness);
@@ -55,14 +56,6 @@ export function BusinessSettingsForm({ business, canEdit }: { business: Business
   );
 }
 
-function Toggle({ name, defaultChecked, title, description }: { name: string; defaultChecked: boolean; title: string; description: string }) {
-  return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] border-border bg-card p-3 has-[:checked]:border-caramel has-[:checked]:bg-primary-soft/60">
-      <input type="checkbox" name={name} defaultChecked={defaultChecked} className="mt-1 size-4 accent-[var(--primary)]" />
-      <span className="space-y-0.5">
-        <span className="block text-sm font-medium">{title}</span>
-        <span className="block text-xs text-muted-foreground">{description}</span>
-      </span>
-    </label>
-  );
+function Toggle(props: { name: string; defaultChecked: boolean; title: string; description: string }) {
+  return <CheckboxCard {...props} />;
 }

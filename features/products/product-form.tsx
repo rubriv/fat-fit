@@ -40,7 +40,7 @@ export function ProductForm({ product, categories }: { product?: Tables<"product
         <Label htmlFor="description">Descripción</Label>
         <Textarea id="description" name="description" defaultValue={product?.description ?? ""} />
       </div>
-      <CheckboxCard name="is_active" defaultChecked={product?.is_active ?? true} title="Activo" description="Los inactivos no aparecen al capturar pedidos." />
+      <CheckboxCard name="is_active" defaultChecked={product?.is_active ?? true} title="Activo" description="Los inactivos no aparecen al capturar pedidos." className="md:col-span-2" />
       <div className="md:col-span-2">
         <SubmitButton pending={pending}>{product ? "Guardar cambios" : "Crear producto"}</SubmitButton>
       </div>

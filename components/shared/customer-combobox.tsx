@@ -83,7 +83,7 @@ export function CustomerCombobox({
         }}
       />
       {showList ? (
-        <ul id={listId} role="listbox" aria-label="Clientes" className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-2xl border-[1.5px] border-border bg-card p-1.5 shadow-lg">
+        <ul id={listId} role="listbox" aria-label="Clientes" className="absolute z-20 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-border bg-card p-1.5 shadow-[0_12px_32px_rgba(26,23,20,0.12)]">
           {matches.map((c, i) => (
             <li
               key={c.id}

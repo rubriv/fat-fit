@@ -26,7 +26,7 @@ function DialogContent({ className, children, ...props }: React.ComponentProps<t
         {...props}
       >
         <span aria-hidden="true" className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[#d9d2ca] sm:hidden" />
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4 sm:px-6 sm:pt-6">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4 has-[[data-slot=dialog-footer]]:pb-0 sm:px-6 sm:pt-6">{children}</div>
         <P.Close className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-lg text-ink-soft hover:bg-accent sm:right-4 sm:top-4 sm:size-9" aria-label="Cerrar">
           <X className="size-5 sm:size-[18px]" />
         </P.Close>
@@ -46,7 +46,7 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="dialog-footer"
       className={cn(
-        "sticky bottom-0 -mx-5 -mb-6 mt-6 grid grid-cols-[1fr_2fr] gap-2.5 border-t border-border bg-subtle px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3",
+        "sticky bottom-0 -mx-5 mt-2 grid grid-cols-[1fr_2fr] gap-2.5 border-t border-border bg-subtle px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3",
         "sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4 sm:[&>*]:h-10",
         className,
       )}

@@ -310,7 +310,7 @@ export default async function RecipePage({ params, searchParams }: { params: IdP
 
 function Stat({ label, value, hint, testId }: { label: string; value: string; hint?: string; testId?: string }) {
   return (
-    <div className="rounded-2xl bg-muted p-3.5">
+    <div className="rounded-xl border border-border bg-subtle p-3.5">
       <p className="text-[13px] font-medium text-muted-foreground">{label}</p>
       <p className="text-xl font-extrabold tracking-tight" data-testid={testId}>{value}</p>
       {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}

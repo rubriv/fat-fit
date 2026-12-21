@@ -70,7 +70,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       ) : (
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-subtle text-left text-xs text-muted-foreground">
+            <thead className="whitespace-nowrap bg-subtle text-left text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold sm:px-5">Pedido</th>
                 <th scope="col" className="hidden px-3 py-3 font-semibold md:table-cell">Entrega</th>
