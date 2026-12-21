@@ -86,11 +86,12 @@ test("advance production, order from stock + production, deliver and cancel", as
   await expect(page.getByText("Producido", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Cancelar pedido" }).click();
   const dlg = page.getByRole("dialog");
-  await dlg.getByLabel("Motivo").fill("El cliente ya no lo quiso");
-  await dlg.getByRole("button", { name: "Cancelar pedido" }).click();
+  await dlg.getByLabel("Motivo").selectOption("Lo canceló el cliente");
+  await dlg.getByLabel(/Detalles/).fill("Ya no lo quiso");
+  await dlg.getByRole("button", { name: "Sí, cancelar pedido" }).click();
   await expect(dlg.getByText("Elige qué hacer con los ingredientes")).toBeVisible();
   await dlg.getByLabel(/Regresarlos al inventario/).check();
-  await dlg.getByRole("button", { name: "Cancelar pedido" }).click();
+  await dlg.getByRole("button", { name: "Sí, cancelar pedido" }).click();
   await expect(page.getByText(/Ingredientes regresados/)).toBeVisible();
   await expect(await harinaStock(page)).toHaveText("2 kg");
   await page.goto("/orders?state=all&q=rosa");

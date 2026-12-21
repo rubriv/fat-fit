@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import type { Tables } from "@/types/database";
 import { useFormAction } from "@/components/shared/use-form-action";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -64,7 +64,10 @@ export function FiscalProfileDialog({ customerId, profile, isFirst }: { customer
             <FieldError errors={e?.cfdi_use} />
           </div>
           <CheckboxCard name="is_default" defaultChecked={profile?.is_default ?? Boolean(isFirst)} title="Usar por defecto" description="Se propone al marcar que un pedido requiere factura." />
-          <SubmitButton pending={pending}>Guardar</SubmitButton>
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+            <SubmitButton pending={pending}>Guardar</SubmitButton>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

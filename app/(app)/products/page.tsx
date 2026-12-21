@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { ListToolbar } from "@/components/shared/list-toolbar";
 import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
-import { ActiveBadge } from "@/components/shared/status-badge";
+import { ActiveDot } from "@/components/shared/status-badge";
 import { Card } from "@/components/ui/card";
 
 export const metadata: Metadata = { title: "Productos" };
@@ -26,27 +26,27 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       {rows.length === 0 ? (
         <EmptyState icon={Cookie} title={params.q ? "Sin resultados" : "Aún no hay productos"} description={params.q ? "Prueba con otra búsqueda." : "Crea tu primera galleta y sus presentaciones (cajas de 6, 12, 24)."} />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
           {rows.map((r) => {
             const active = r.variants.filter((v) => v.is_active);
             const prices = active.map((v) => Number(v.price));
             return (
-              <Link key={r.id} href={`/products/${r.id}`}>
-                <Card className="flex h-full gap-3 p-3 transition-colors hover:bg-accent/40">
-                  <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-secondary">
+              <Link key={r.id} href={`/products/${r.id}`} className="group">
+                <Card className="flex h-full flex-col overflow-hidden transition-colors group-hover:border-[#d9d2ca]">
+                  <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-[#f3efea]">
                     {r.image_url ? (
                       // eslint-disable-next-line @next/next/no-img-element -- signed Storage URL
                       <img src={r.image_url} alt="" className="size-full object-cover" />
-                    ) : <Cookie className="size-8 text-muted-foreground" />}
+                    ) : <Cookie className="size-9 text-[#b8b0a8]" strokeWidth={1.6} />}
                   </div>
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="truncate font-medium">{r.name}</p>
-                    <p className="text-xs text-muted-foreground">
+                  <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+                    <p className="line-clamp-2 text-[15px] font-bold leading-snug">{r.name}</p>
+                    <p className="text-[13px] text-muted-foreground">
                       {active.length} {active.length === 1 ? "presentación" : "presentaciones"}
                       {prices.length ? ` · desde ${formatMoney(Math.min(...prices), business.currency)}` : ""}
                     </p>
                     {r.category?.name ? <p className="text-xs text-muted-foreground">{r.category.name}</p> : null}
-                    <ActiveBadge active={r.is_active} />
+                    <div className="mt-auto pt-2"><ActiveDot active={r.is_active} /></div>
                   </div>
                 </Card>
               </Link>

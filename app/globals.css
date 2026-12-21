@@ -1,33 +1,38 @@
 @import "tailwindcss";
 
-/* FatFit — "Fresca": clean white surfaces, near-black ink, one strawberry accent */
+/* FatFit — warm neutrals, near-black ink, one strawberry accent. 40px controls, 14px cards, 1px borders. */
 :root {
-  --radius: 1rem;
-  --background: #f6f6f4;      /* off-white */
-  --foreground: #17171a;      /* ink */
+  --radius: 0.875rem;
+  --background: #f7f5f2;      /* warm off-white */
+  --foreground: #1a1714;      /* ink */
   --card: #ffffff;
-  --card-foreground: #17171a;
-  --primary: #d7263d;         /* strawberry (AA on white) */
+  --card-foreground: #1a1714;
+  --primary: #c2333b;         /* strawberry (AA on white) */
   --primary-foreground: #ffffff;
-  --primary-soft: #fde8e9;
-  --secondary: #ededeb;
-  --secondary-foreground: #17171a;
-  --accent: #f1f1ef;
-  --accent-foreground: #17171a;
-  --caramel: #e5484d;         /* bright strawberry for fills and icons */
-  --ink: #17171a;
-  --ink-soft: #2a2a2f;
-  --success: #1f7a45;
-  --success-soft: #dff5e7;
-  --warning: #8a4b00;
-  --warning-soft: #fff1d6;
-  --muted: #f1f1ef;
-  --muted-foreground: #6b6b73;
-  --border: #e7e7e4;
-  --input: #dcdcd8;
-  --ring: #e5484d;
+  --primary-soft: #fbedec;
+  --primary-ink: #a8262e;     /* brand text on soft backgrounds */
+  --secondary: #f0ede9;
+  --secondary-foreground: #1a1714;
+  --accent: #f3efea;
+  --accent-foreground: #1a1714;
+  --caramel: #c2333b;
+  --ink: #1a1714;
+  --ink-soft: #3d3833;
+  --success: #1c6b3c;
+  --success-soft: #e7f5ec;
+  --warning: #7a4f00;
+  --warning-soft: #fdf3de;
+  --info: #1e4e8c;
+  --info-soft: #e7effa;
+  --muted: #f0ede9;
+  --muted-foreground: #6b645d;
+  --subtle: #faf8f6;          /* table headers, footers */
+  --border: #e9e4de;
+  --input: #e2dcd5;
+  --ring: #c2333b;
   --destructive: #b42318;
-  --sidebar: #ffffff;
+  --destructive-soft: #fdecec;
+  --sidebar: #fbfaf8;
 }
 
 @theme inline {
@@ -42,6 +47,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-caramel: var(--caramel);
+  --color-primary-ink: var(--primary-ink);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-subtle: var(--subtle);
+  --color-destructive-soft: var(--destructive-soft);
   --color-primary-soft: var(--primary-soft);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);

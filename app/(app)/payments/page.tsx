@@ -12,9 +12,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
 
 export const metadata: Metadata = { title: "Pagos" };
 
@@ -33,7 +33,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
       <PageHeader title="Pagos" description="Cobros registrados en los pedidos. Un pago nunca se borra: se anula con motivo." />
       <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
         <div>
-          <form className="mb-3 flex gap-2" role="search">
+          <AutoSubmitForm className="mb-4 flex gap-2" role="search">
             <div className="w-48">
               <NativeSelect name="method" defaultValue={method} aria-label="Forma de pago">
                 <option value="all">Todas las formas</option>
@@ -41,8 +41,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
                 <option value="transfer">Transferencia</option>
               </NativeSelect>
             </div>
-            <Button type="submit" variant="outline">Filtrar</Button>
-          </form>
+          </AutoSubmitForm>
           {rows.length === 0 ? (
             <EmptyState icon={Wallet} title="Aún no hay pagos" description="Los pagos se registran desde cada pedido." />
           ) : (
@@ -67,7 +66,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
           <CardHeader><CardTitle>Por cobrar · {formatMoney(owed, cur)}</CardTitle></CardHeader>
           <CardContent>
             {receivables.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Nadie te debe. 🎉</p>
+              <p className="text-sm text-muted-foreground">Nadie te debe.</p>
             ) : (
               <ul className="divide-y divide-border text-sm" aria-label="Por cobrar">
                 {receivables.map((r) => (

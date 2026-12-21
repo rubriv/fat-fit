@@ -13,9 +13,9 @@ import { formatDate, todayIn } from "@/lib/domain/dates";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
 
 export const metadata: Metadata = { title: "Gastos" };
 
@@ -32,13 +32,12 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Sea
       <PageHeader title="Gastos" description="Gastos del negocio que no son compras de ingredientes: gas, luz, renta, publicidad…" />
       <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
         <div className="space-y-3">
-          <form className="flex items-end gap-2" role="search">
-            <div className="w-44">
+          <AutoSubmitForm className="flex flex-wrap items-center gap-3" role="search">
+            <div className="w-48">
               <Input type="month" name="month" defaultValue={month} aria-label="Mes" />
             </div>
-            <Button type="submit" variant="outline">Ver mes</Button>
-            <p className="ml-auto text-sm">Total del mes: <strong data-testid="expenses-total">{formatMoney(total, cur)}</strong></p>
-          </form>
+            <p className="ml-auto text-sm text-muted-foreground">Total del mes: <strong data-testid="expenses-total">{formatMoney(total, cur)}</strong></p>
+          </AutoSubmitForm>
           {rows.length === 0 ? (
             <EmptyState icon={Receipt} title="Sin gastos este mes" description="Registra tus gastos para ver tu utilidad real en Reportes." />
           ) : (

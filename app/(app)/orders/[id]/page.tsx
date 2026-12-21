@@ -45,6 +45,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
   const total = Number(totals?.total ?? 0);
   const cost = Number(totals?.cost ?? 0);
   const short = needs?.ingredients.filter((i) => i.shortage > 0) ?? [];
+  const late = order.delivery_at != null && (pending || produced) && order.delivery_at < new Date().toISOString();
   const usedStock = fulfillments.some((f) => Number(f.from_stock_qty) > 0);
   const hasBatches = fulfillments.some((f) => f.batch_id);
   const shareText = [
@@ -57,37 +58,43 @@ export default async function OrderPage({ params }: { params: IdParams }) {
 
   return (
     <>
-      <Link href="/orders" className="mb-2 inline-flex items-center gap-1 text-[15px] font-bold text-foreground hover:text-primary">
-        <ArrowLeft className="size-4" /> Pedidos
-      </Link>
-      <div className="mb-4 flex items-start justify-between gap-3">
-        <h1 className="font-display text-[1.75rem] font-extrabold leading-tight md:text-3xl">Pedido #{order.order_number}</h1>
-        <Badge variant={ORDER_STATUS_VARIANT[order.status]} className="mt-1.5 text-sm">{ORDER_STATUS_LABEL[order.status]}</Badge>
+      <nav aria-label="Ruta" className="mb-3 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        <Link href="/orders" className="inline-flex items-center gap-1 font-semibold hover:text-foreground"><ArrowLeft className="size-3.5" /> Pedidos</Link>
+        <span aria-hidden="true">/</span>
+        <span className="font-semibold text-foreground">#{order.order_number}</span>
+      </nav>
+      <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="text-[26px] font-extrabold leading-tight tracking-[-0.02em] md:text-[28px]">Pedido #{order.order_number}</h1>
+          <Badge variant={ORDER_STATUS_VARIANT[order.status]}>{ORDER_STATUS_LABEL[order.status]}</Badge>
+          {late ? <Badge variant="danger">Atrasado</Badge> : null}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {items.length ? (
+            <Button asChild variant="outline">
+              <a href={whatsappLink(order.customer?.phone ?? null, shareText)} target="_blank" rel="noopener noreferrer"><Send /> Enviar pedido</a>
+            </Button>
+          ) : null}
+          {pending || produced ? <CancelOrderDialog orderId={order.id} produced={produced} usedStock={usedStock} producedBatches={hasBatches} /> : null}
+          {pending ? <ProduceOrderButton orderId={order.id} canUseStock={(needs?.products ?? []).some((p) => p.fromStock > 0)} blocked={items.length === 0 || short.length > 0} /> : null}
+          {produced ? (
+            <ConfirmAction action={deliverOrder.bind(null, order.id)} title="¿Marcar como entregado?" description="El cobro se registra aparte; puedes tener pedidos entregados con saldo pendiente." confirmLabel="Entregado" triggerLabel="Marcar como entregado" variant="default" />
+          ) : null}
+        </div>
       </div>
-      <div className="mb-4 grid gap-3 md:grid-cols-[1fr_auto] md:items-center">
-        <Card className="flex items-center gap-3 p-4">
-          <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft font-extrabold text-primary">{initials(order.customer?.name ?? "")}</span>
-          <div className="min-w-0">
-            <p className="truncate font-bold">{order.customer?.name ?? "Sin cliente"}</p>
-            <p className="text-[13px] text-muted-foreground">{order.delivery_at ? `Entrega ${formatDateTime(order.delivery_at, tz)}` : "Sin fecha de entrega"}</p>
-          </div>
-        </Card>
-        {items.length ? (
-          <Button asChild size="lg" variant={pending || produced ? "default" : "outline"} className="w-full md:w-auto">
-            <a href={whatsappLink(order.customer?.phone ?? null, shareText)} target="_blank" rel="noopener noreferrer"><Send /> Enviar pedido</a>
-          </Button>
-        ) : null}
-      </div>
+      {pending && items.length === 0 ? (
+        <p className="-mt-2 mb-4 text-[13px] text-muted-foreground">Agrega productos para poder marcarlo como producido.</p>
+      ) : null}
       {order.status !== "cancelled" ? <OrderProgress status={order.status} /> : null}
       {order.status === "cancelled" ? (
-        <p className="mb-4 rounded-xl bg-muted p-3 text-sm">
+        <p className="mb-4 rounded-[10px] bg-muted p-3 text-sm">
           Cancelado el {formatDate(order.cancelled_at)}. Motivo: {order.cancel_reason}
           {order.cancel_returned_ingredients !== null ? ` · Ingredientes ${order.cancel_returned_ingredients ? "regresados" : "quedaron como consumidos"}` : ""}
           {order.cancel_returned_finished_goods !== null && usedStock ? ` · Piezas ${order.cancel_returned_finished_goods ? "regresadas" : "fuera de inventario"}` : ""}
         </p>
       ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[3fr_2fr]">
+      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr] xl:grid-cols-[2fr_1fr]">
         <div className="space-y-4">
           <Card>
             <CardHeader><CardTitle>Productos</CardTitle></CardHeader>
@@ -116,7 +123,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                   })}
                 </ul>
               )}
-              {pending ? <div className="rounded-2xl bg-muted p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div> : null}
+              {pending ? <div className="rounded-xl border border-border bg-subtle p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div> : null}
             </CardContent>
           </Card>
 
@@ -149,7 +156,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                     </tbody>
                   </table>
                 ) : null}
-                {short.length ? <p className="rounded-xl bg-primary-soft p-3 text-destructive">No alcanza: {short.map((s) => s.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
+                {short.length ? <p className="rounded-[10px] bg-destructive-soft p-3 text-destructive">No alcanza: {short.map((s) => s.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
               </CardContent>
             </Card>
           ) : null}
@@ -177,12 +184,21 @@ export default async function OrderPage({ params }: { params: IdParams }) {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader><CardTitle>Total</CardTitle></CardHeader>
+            <CardContent className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft font-bold text-primary-ink">{initials(order.customer?.name ?? "")}</span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-bold">{order.customer?.name ?? "Sin cliente"}</p>
+                <p className={`text-[13px] ${late ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{order.delivery_at ? `Entrega ${formatDateTime(order.delivery_at, tz)}` : "Sin fecha de entrega"}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Resumen</CardTitle></CardHeader>
             <CardContent>
-              <dl className="space-y-1 text-sm">
-                <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(Number(totals?.subtotal ?? 0), cur)}</dd></div>
-                {Number(order.discount) > 0 ? <div className="flex justify-between"><dt>Descuento</dt><dd>−{formatMoney(Number(order.discount), cur)}</dd></div> : null}
-                <div className="flex justify-between border-t border-border pt-2 text-base font-semibold"><dt>Total</dt><dd data-testid="order-total">{formatMoney(total, cur)}</dd></div>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between"><dt className="text-muted-foreground">Subtotal</dt><dd>{formatMoney(Number(totals?.subtotal ?? 0), cur)}</dd></div>
+                {Number(order.discount) > 0 ? <div className="flex justify-between"><dt className="text-muted-foreground">Descuento</dt><dd>−{formatMoney(Number(order.discount), cur)}</dd></div> : null}
+                <div className="flex items-baseline justify-between border-t border-border pt-3"><dt className="font-bold">Total</dt><dd className="text-[22px] font-extrabold" data-testid="order-total">{formatMoney(total, cur)}</dd></div>
                 {order.status !== "pending" && cost > 0 ? (
                   <>
                     <div className="flex justify-between text-muted-foreground"><dt>Costo real</dt><dd data-testid="order-cost">{formatMoney(cost, cur)}</dd></div>
@@ -190,13 +206,6 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                   </>
                 ) : null}
               </dl>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {pending ? <ProduceOrderButton orderId={order.id} canUseStock={(needs?.products ?? []).some((p) => p.fromStock > 0)} blocked={items.length === 0 || short.length > 0} /> : null}
-                {produced ? (
-                  <ConfirmAction action={deliverOrder.bind(null, order.id)} title="¿Marcar como entregado?" description="El cobro se registra aparte; puedes tener pedidos entregados con saldo pendiente." confirmLabel="Entregado" triggerLabel="Marcar como entregado" variant="default" />
-                ) : null}
-                {pending || produced ? <CancelOrderDialog orderId={order.id} produced={produced} usedStock={usedStock} producedBatches={hasBatches} /> : null}
-              </div>
             </CardContent>
           </Card>
           <Card>
@@ -205,8 +214,8 @@ export default async function OrderPage({ params }: { params: IdParams }) {
               {total > 0 ? <Badge variant={PAYMENT_STATUS_VARIANT[paymentStatus]}>{PAYMENT_STATUS_LABEL[paymentStatus]}</Badge> : null}
             </CardHeader>
             <CardContent className="space-y-3">
-              <dl className="space-y-1 text-sm">
-                <div className="flex justify-between"><dt>Pagado</dt><dd>{formatMoney(Number(pay.balance?.paid ?? 0), cur)}</dd></div>
+              <dl className="space-y-2 text-sm">
+                <div className="flex justify-between"><dt className="text-muted-foreground">Pagado</dt><dd>{formatMoney(Number(pay.balance?.paid ?? 0), cur)}</dd></div>
                 <div className="flex justify-between font-semibold"><dt>Saldo</dt><dd data-testid="order-balance">{formatMoney(balance, cur)}</dd></div>
               </dl>
               {pay.payments.length ? (
@@ -247,7 +256,7 @@ export default async function OrderPage({ params }: { params: IdParams }) {
               </CardContent>
             </Card>
           ) : order.notes ? (
-            <Card><CardContent className="pt-5 text-sm">{order.notes}</CardContent></Card>
+            <Card><CardContent className="text-sm">{order.notes}</CardContent></Card>
           ) : null}
         </div>
       </div>
@@ -276,13 +285,19 @@ const STEPS = [
 function OrderProgress({ status }: { status: string }) {
   const reached = status === "delivered" ? 3 : status === "produced" ? 2 : 1;
   return (
-    <ol className="mb-5 grid grid-cols-3 gap-1.5 px-1" aria-label="Avance del pedido">
-      {STEPS.map((step, i) => (
-        <li key={step.key} className="space-y-1.5" aria-current={i + 1 === reached ? "step" : undefined}>
-          <div className={`h-1.5 rounded-full ${i < reached ? "bg-caramel" : "bg-input"}`} />
-          <p className={`text-xs font-semibold ${i + 1 === reached ? "text-primary" : "text-muted-foreground"}`}>{step.label}</p>
-        </li>
-      ))}
+    <ol className="mb-5 grid grid-cols-3 gap-3 rounded-[14px] border border-border bg-card px-4 py-3.5 sm:px-5" aria-label="Avance del pedido">
+      {STEPS.map((step, i) => {
+        const done = i < reached;
+        return (
+          <li key={step.key} className="space-y-2.5" aria-current={i + 1 === reached ? "step" : undefined}>
+            <div className={`h-1 rounded-full ${done ? "bg-primary" : "bg-border"}`} />
+            <p className="flex items-center gap-2 text-[13px]">
+              <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${done ? "bg-primary text-white" : "border-[1.5px] border-[#b8b0a8] text-ink-soft"}`}>{i + 1}</span>
+              <span className={done ? "font-bold" : "font-semibold text-ink-soft"}>{step.label}</span>
+            </p>
+          </li>
+        );
+      })}
     </ol>
   );
 }

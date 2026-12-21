@@ -2,7 +2,7 @@
 
 import { useFormAction } from "@/components/shared/use-form-action";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,10 @@ export function RecordPriceDialog({ supplierIngredientId, presentation }: { supp
             <Input id={`price-${supplierIngredientId}`} name="package_price" inputMode="decimal" autoFocus />
             <FieldError errors={state?.fieldErrors?.package_price} />
           </div>
-          <SubmitButton pending={pending}>Guardar precio</SubmitButton>
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+            <SubmitButton pending={pending}>Guardar precio</SubmitButton>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

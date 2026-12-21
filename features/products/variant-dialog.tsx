@@ -4,7 +4,7 @@ import { useFormAction } from "@/components/shared/use-form-action";
 import { useState } from "react";
 import { Pencil, Plus } from "lucide-react";
 import type { Tables } from "@/types/database";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -30,7 +30,7 @@ export function VariantDialog({ productId, unitLabel, variant }: { productId: st
         <form {...form} className="grid gap-4" noValidate>
           <div className="space-y-2">
             <Label htmlFor="v-name">Nombre</Label>
-            <Input id="v-name" name="name" defaultValue={variant?.name} placeholder="Caja de 12" />
+            <Input id="v-name" name="name" defaultValue={variant?.name} placeholder="Ej. Caja de 12" />
             <FieldError errors={e?.name} />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -46,11 +46,14 @@ export function VariantDialog({ productId, unitLabel, variant }: { productId: st
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="v-sku">SKU (opcional)</Label>
+            <Label htmlFor="v-sku">SKU <span className="font-medium text-muted-foreground">· opcional</span></Label>
             <Input id="v-sku" name="sku" defaultValue={variant?.sku ?? ""} />
           </div>
-          <CheckboxCard name="is_active" defaultChecked={variant?.is_active ?? true} title="Activa" />
-          <SubmitButton pending={pending}>{variant ? "Guardar" : "Crear presentación"}</SubmitButton>
+          <CheckboxCard name="is_active" defaultChecked={variant?.is_active ?? true} title="Disponible para pedidos" description="Si la apagas, no aparece al capturar." />
+          <DialogFooter>
+            <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+            <SubmitButton pending={pending}>{variant ? "Guardar" : "Crear presentación"}</SubmitButton>
+          </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>

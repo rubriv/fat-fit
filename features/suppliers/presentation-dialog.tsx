@@ -3,7 +3,7 @@
 import { useFormAction } from "@/components/shared/use-form-action";
 import { useState } from "react";
 import { Plus } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,7 +76,10 @@ export function AddPresentationDialog({ supplierId, ingredients }: { supplierId:
                 <Input id="supplier_code" name="supplier_code" />
               </div>
             </div>
-            <SubmitButton pending={pending}>Agregar</SubmitButton>
+            <DialogFooter>
+              <DialogClose asChild><Button type="button" variant="outline">Cancelar</Button></DialogClose>
+              <SubmitButton pending={pending}>Agregar</SubmitButton>
+            </DialogFooter>
           </form>
         )}
       </DialogContent>

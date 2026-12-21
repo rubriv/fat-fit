@@ -9,31 +9,50 @@ const Dialog = P.Root;
 const DialogTrigger = P.Trigger;
 const DialogClose = P.Close;
 
+/**
+ * Bottom sheet on phones, centered dialog from `sm` up. Content scrolls; a
+ * `DialogFooter` placed last stays pinned to the bottom with its own padding.
+ */
 function DialogContent({ className, children, ...props }: React.ComponentProps<typeof P.Content>) {
   return (
     <P.Portal>
-      <P.Overlay className="fixed inset-0 z-50 bg-black/40" />
+      <P.Overlay className="fixed inset-0 z-50 bg-[#1a1714]/50" />
       <P.Content
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-[1.75rem] bg-card p-6 pb-safe shadow-xl",
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-full sm:max-w-lg sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl",
+          "fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col rounded-t-[20px] bg-card shadow-[0_24px_64px_rgba(26,23,20,0.28)] outline-none",
+          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[88dvh] sm:w-full sm:max-w-[520px] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
           className,
         )}
         {...props}
       >
-        {children}
-        <P.Close className="absolute right-4 top-4 rounded-full p-1 text-muted-foreground hover:bg-accent" aria-label="Cerrar">
-          <X className="size-5" />
+        <span aria-hidden="true" className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-[#d9d2ca] sm:hidden" />
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4 sm:px-6 sm:pt-6">{children}</div>
+        <P.Close className="absolute right-3 top-3 flex size-11 items-center justify-center rounded-lg text-ink-soft hover:bg-accent sm:right-4 sm:top-4 sm:size-9" aria-label="Cerrar">
+          <X className="size-5 sm:size-[18px]" />
         </P.Close>
       </P.Content>
     </P.Portal>
   );
 }
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof P.Title>) {
-  return <P.Title className={cn("mb-1 pr-8 font-display text-lg font-semibold", className)} {...props} />;
+  return <P.Title className={cn("mb-1 pr-10 text-lg font-bold leading-snug sm:text-[19px]", className)} {...props} />;
 }
 function DialogDescription({ className, ...props }: React.ComponentProps<typeof P.Description>) {
-  return <P.Description className={cn("mb-4 text-sm text-muted-foreground", className)} {...props} />;
+  return <P.Description className={cn("mb-5 pr-6 text-sm leading-relaxed text-muted-foreground", className)} {...props} />;
+}
+/** Action row: secondary action left of primary; on phones they share the row (1fr / 2fr). */
+function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="dialog-footer"
+      className={cn(
+        "sticky bottom-0 -mx-5 -mb-6 mt-6 grid grid-cols-[1fr_2fr] gap-2.5 border-t border-border bg-subtle px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-3",
+        "sm:-mx-6 sm:flex sm:justify-end sm:px-6 sm:py-4 sm:[&>*]:h-10",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-export { Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle, DialogDescription };
+export { Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle, DialogDescription, DialogFooter };

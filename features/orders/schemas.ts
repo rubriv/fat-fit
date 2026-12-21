@@ -39,7 +39,7 @@ export const cancelOrderSchema = z.object({
 
 export type OrderStatus = "pending" | "produced" | "delivered" | "cancelled";
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = { pending: "Pendiente", produced: "Producido", delivered: "Entregado", cancelled: "Cancelado" };
-export const ORDER_STATUS_VARIANT = { pending: "warning", produced: "default", delivered: "success", cancelled: "muted" } as const;
+export const ORDER_STATUS_VARIANT = { pending: "warning", produced: "info", delivered: "success", cancelled: "muted" } as const;
 
 export function parseOrderStatus(v: string | string[] | undefined): OrderStatus | "open" | "all" {
   const s = Array.isArray(v) ? v[0] : v;

@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { formatMoney } from "@/lib/domain/money";
 import { addOrderItem, cancelOrder, createOrder, produceOrder, updateOrder } from "./actions";
@@ -155,7 +155,7 @@ export function ProduceOrderButton({ orderId, canUseStock, blocked }: { orderId:
             <span>Usar primero las piezas que ya tengo listas (producción por adelantado).</span>
           </label>
         ) : null}
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
           <AlertDialogAction
             onClick={() =>
@@ -167,7 +167,7 @@ export function ProduceOrderButton({ orderId, canUseStock, blocked }: { orderId:
           >
             Producir
           </AlertDialogAction>
-        </div>
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
@@ -183,14 +183,18 @@ function YesNo({ name, label, yes, no }: { name: string; label: string; yes: str
   );
 }
 
+const CANCEL_REASONS = ["Lo canceló el cliente", "Error al capturar", "No alcanzan los ingredientes", "Otro"];
+
 export function CancelOrderDialog({ orderId, produced, usedStock, producedBatches }: { orderId: string; produced: boolean; usedStock: boolean; producedBatches: boolean }) {
   return (
     <ReasonDialog
       action={cancelOrder.bind(null, orderId)}
       trigger="Cancelar pedido"
       title="¿Cancelar el pedido?"
-      description={produced ? "El pedido ya se produjo. Decide qué pasa con lo que se usó; el pedido y sus movimientos quedan en el historial." : "Aún no se produce, así que el inventario no cambia."}
-      submitLabel="Cancelar pedido"
+      description={produced ? "El pedido ya se produjo. Decide qué pasa con lo que se usó; el pedido y sus movimientos quedan en el historial." : "Aún no se produce, así que el inventario no cambia. No se puede deshacer."}
+      submitLabel="Sí, cancelar pedido"
+      reasons={CANCEL_REASONS}
+      destructive
     >
       {produced && producedBatches ? (
         <YesNo name="return_ingredients" label="Ingredientes y empaques usados" yes="Regresarlos al inventario (no se llegó a hornear)" no="Ya se usaron; dejarlos como consumidos" />

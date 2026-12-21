@@ -12,9 +12,9 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
 
 export const metadata: Metadata = { title: "Facturas" };
 
@@ -27,8 +27,8 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
   return (
     <>
       <PageHeader title="Facturas" description="Seguimiento de los pedidos que piden factura. La factura se timbra fuera de FatFit; aquí guardas folio fiscal, PDF y XML." />
-      <form className="mb-3 flex gap-2" role="search">
-        <div className="w-48">
+      <AutoSubmitForm className="mb-4 flex gap-2" role="search">
+        <div className="w-full sm:w-48">
           <NativeSelect name="state" defaultValue={state} aria-label="Estado de la factura">
             <option value="pending">Por facturar</option>
             <option value="invoiced">Facturadas</option>
@@ -36,8 +36,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
             <option value="all">Todas</option>
           </NativeSelect>
         </div>
-        <Button type="submit" variant="outline">Filtrar</Button>
-      </form>
+      </AutoSubmitForm>
       {rows.length === 0 ? (
         <EmptyState icon={FileText} title={state === "pending" ? "Nada por facturar" : "Sin resultados"} description="Marca en el pedido cuando el cliente pida factura." />
       ) : (
