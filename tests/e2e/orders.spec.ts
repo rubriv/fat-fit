@@ -35,15 +35,18 @@ test("advance production, order from stock + production, deliver and cancel", as
   await expect(page.getByText("Cliente registrado")).toBeVisible();
   await page.getByLabel("Entrega").fill("2030-01-15T16:30");
   await page.getByLabel("Notas").fill("Dedicatoria: Feliz cumple");
-  await page.getByRole("button", { name: "Crear pedido" }).click();
-  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
-  const orderUrl = page.url();
-  await expect(page.getByText(/Entrega .*15 de ene.*16:30/)).toBeVisible();
-  const add = page.getByRole("form", { name: "Agregar al pedido" });
+  // customer, delivery and products are captured on the same screen
+  const add = page.getByRole("group", { name: "Agregar producto" });
   await add.getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
   await expect(add.getByLabel("Precio")).toHaveValue("120");
   await add.getByLabel("Cantidad").fill("3");
   await add.getByRole("button", { name: "Agregar" }).click();
+  await expect(page.getByRole("list", { name: "Productos del pedido" })).toContainText("3 × Galleta · Caja de 6");
+  await expect(page.getByTestId("new-order-total")).toHaveText("$360.00");
+  await page.getByRole("button", { name: "Crear pedido" }).click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  const orderUrl = page.url();
+  await expect(page.getByText(/Entrega .*15 de ene.*16:30/)).toBeVisible();
   await expect(page.getByTestId("order-total")).toHaveText("$360.00");
   await expect(page.getByRole("list", { name: "Piezas del pedido" })).toContainText("10 listas · producir 8");
 
@@ -72,14 +75,19 @@ test("advance production, order from stock + production, deliver and cancel", as
   // second order, for an occasional customer typed by name: produced then cancelled, ingredients go back
   await page.goto("/orders/new");
   await page.getByRole("combobox", { name: "Cliente" }).fill("Doña Rosa");
-  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.getByRole("listbox", { name: "Clientes" }).getByRole("option")).toHaveCount(0);
   await expect(page.getByText(/Cliente ocasional/)).toBeVisible();
+  // an order needs at least one product
+  await page.getByRole("button", { name: "Crear pedido" }).click();
+  await expect(page.getByText("Agrega al menos un producto")).toBeVisible();
+  await page.getByRole("group", { name: "Agregar producto" }).getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
+  await page.getByRole("group", { name: "Agregar producto" }).getByRole("button", { name: "Agregar" }).click();
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   await expect(page.getByText("Doña Rosa").first()).toBeVisible();
+  // editing the order's details is tucked away on the detail page
+  await page.getByText("Editar datos del pedido").click();
   await expect(page.getByRole("combobox", { name: "Cliente" })).toHaveValue("Doña Rosa");
-  await page.getByRole("form", { name: "Agregar al pedido" }).getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
-  await page.getByRole("form", { name: "Agregar al pedido" }).getByRole("button", { name: "Agregar" }).click();
   await expect(page.getByTestId("order-total")).toHaveText("$120.00");
   await page.getByRole("button", { name: "Marcar como producido" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Producir" }).click();

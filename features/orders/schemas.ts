@@ -29,6 +29,15 @@ export const orderItemSchema = z
   })
   .refine((v) => v.quantity * v.unit_price - v.discount >= 0, { path: ["discount"], message: "El descuento es mayor que el importe" });
 
+/** Lines captured on the new-order screen, sent as JSON in the `items` field. */
+export const newOrderItemsSchema = z.preprocess(
+  (v) => {
+    if (typeof v !== "string" || v.trim() === "") return [];
+    try { return JSON.parse(v); } catch { return []; }
+  },
+  z.array(orderItemSchema).min(1, "Agrega al menos un producto").max(100, "Demasiados productos en un pedido"),
+);
+
 const yesNo = z.preprocess((v) => (v === undefined || v === "" ? undefined : v), z.enum(["yes", "no"]).optional()).transform((v) => (v === undefined ? null : v === "yes"));
 
 export const cancelOrderSchema = z.object({

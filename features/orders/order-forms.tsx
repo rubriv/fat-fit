@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
+import { Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { useFormAction } from "@/components/shared/use-form-action";
 import { useFormToast } from "@/components/shared/form-toast";
@@ -52,13 +54,161 @@ function HeaderFields({ state, customers, defaults, late }: { state: ReturnType<
   );
 }
 
-export function NewOrderForm({ customers }: { customers: { id: string; name: string }[] }) {
+type Line = { key: number; variant_id: string; label: string; quantity: number; unit_price: number };
+
+const toNumber = (v: string) => Number(v.replace(",", ".")) || 0;
+
+/** One screen for a new order: customer, delivery, products and notes, created together. */
+export function NewOrderForm({ customers, variants, currency }: { customers: { id: string; name: string }[]; variants: VariantOption[]; currency: string }) {
   const [state, form, pending] = useFormAction(createOrder);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [nextKey, setNextKey] = useState(1);
+  const [variantId, setVariantId] = useState("");
+  const [qty, setQty] = useState("1");
+  const [price, setPrice] = useState("");
+  const [lineError, setLineError] = useState<string | null>(null);
+  const [discount, setDiscount] = useState("");
+
+  const subtotal = lines.reduce((s, l) => s + l.quantity * l.unit_price, 0);
+  const total = Math.max(0, subtotal - toNumber(discount));
+  const itemsJson = JSON.stringify(lines.map(({ variant_id, quantity, unit_price }) => ({ variant_id, quantity, unit_price, discount: 0 })));
+
+  function addLine() {
+    const v = variants.find((x) => x.id === variantId);
+    const q = toNumber(qty);
+    const p = toNumber(price);
+    if (!v) return setLineError("Elige un producto.");
+    if (q <= 0) return setLineError("La cantidad debe ser mayor a 0.");
+    if (price.trim() === "" || p < 0) return setLineError("Escribe el precio.");
+    setLineError(null);
+    setLines((ls) => {
+      // Same product at the same price: add to the existing line instead of repeating it.
+      const same = ls.find((l) => l.variant_id === v.id && l.unit_price === p);
+      if (same) return ls.map((l) => (l === same ? { ...l, quantity: l.quantity + q } : l));
+      return [...ls, { key: nextKey, variant_id: v.id, label: v.label, quantity: q, unit_price: p }];
+    });
+    setNextKey((k) => k + 1);
+    setVariantId("");
+    setQty("1");
+    setPrice("");
+  }
+
+  const e = state?.fieldErrors;
   return (
-    <form {...form} className="grid gap-4 sm:grid-cols-2" noValidate>
-      <HeaderFields state={state} customers={customers} defaults={{ customer_id: null, customer_name: null, delivery_at: "", discount: 0, notes: null }} />
-      <FormMessage state={state} />
-      <div className="col-span-full"><SubmitButton pending={pending}>Crear pedido</SubmitButton></div>
+    <form {...form} className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]" noValidate>
+      <input type="hidden" name="items" value={itemsJson} />
+      <input type="hidden" name="discount" value={discount} />
+      <div className="flex min-w-0 flex-col gap-4">
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
+          <h2 className="mb-4 text-[17px] font-bold">Cliente y entrega</h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="customer_name">Cliente</Label>
+              <CustomerCombobox customers={customers} defaultId={null} defaultName={null} invalid={!!e?.customer_name} />
+              <FieldError errors={e?.customer_name} />
+              <FieldError errors={e?.customer_id} />
+              <p className="text-xs text-muted-foreground">¿Cliente frecuente? <Link className="font-semibold text-primary-ink underline" href="/customers/new">Dalo de alta</Link> para guardar su teléfono y datos fiscales.</p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="delivery_at">Entrega</Label>
+              <Input id="delivery_at" name="delivery_at" type="datetime-local" />
+              <p className="text-xs text-muted-foreground">Opcional. Ordena tus entregas en Inicio.</p>
+              <FieldError errors={e?.delivery_at} />
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
+          <h2 className="mb-4 text-[17px] font-bold">Productos</h2>
+          {variants.length === 0 ? (
+            <p className="rounded-[10px] bg-subtle p-4 text-sm leading-relaxed text-muted-foreground">
+              Tus productos aún no tienen presentaciones con precio. <Link className="font-semibold text-primary-ink underline" href="/products">Agrega una en Productos</Link> para poder venderlos.
+            </p>
+          ) : (
+            <>
+              {lines.length ? (
+                <ul className="mb-4 divide-y divide-border rounded-xl border border-border" aria-label="Productos del pedido">
+                  {lines.map((l) => (
+                    <li key={l.key} className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold">{l.quantity} × {l.label}</p>
+                        <p className="text-xs text-muted-foreground">{formatMoney(l.unit_price, currency)} c/u</p>
+                      </div>
+                      <p className="text-sm font-semibold">{formatMoney(l.quantity * l.unit_price, currency)}</p>
+                      <Button type="button" variant="ghost" size="icon" className="size-9 md:size-9" aria-label={`Quitar ${l.label}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))}>
+                        <X />
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div
+                role="group"
+                aria-label="Agregar producto"
+                className="grid gap-3 rounded-xl border border-dashed border-[#d9d2ca] bg-subtle p-3 sm:grid-cols-[minmax(0,1fr)_5.5rem_7rem_auto] sm:items-end sm:p-4"
+                onKeyDown={(ev) => {
+                  if (ev.key === "Enter" && ev.target instanceof HTMLInputElement) {
+                    ev.preventDefault();
+                    addLine();
+                  }
+                }}
+              >
+                <div className="space-y-2">
+                  <Label htmlFor="no-variant">Producto</Label>
+                  <NativeSelect
+                    id="no-variant"
+                    value={variantId}
+                    onChange={(ev) => {
+                      setVariantId(ev.target.value);
+                      const v = variants.find((x) => x.id === ev.target.value);
+                      if (v) setPrice(String(v.price));
+                    }}
+                  >
+                    <option value="">Elige…</option>
+                    {variants.map((v) => <option key={v.id} value={v.id}>{v.label} · {formatMoney(v.price, currency)}</option>)}
+                  </NativeSelect>
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:contents">
+                  <div className="space-y-2">
+                    <Label htmlFor="no-qty">Cantidad</Label>
+                    <Input id="no-qty" inputMode="decimal" value={qty} onChange={(ev) => setQty(ev.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="no-price">Precio</Label>
+                    <Input id="no-price" inputMode="decimal" value={price} onChange={(ev) => setPrice(ev.target.value)} />
+                  </div>
+                </div>
+                <Button type="button" variant="outline" onClick={addLine}><Plus /> Agregar</Button>
+                {lineError ? <p className="text-xs text-destructive sm:col-span-4" role="alert">{lineError}</p> : null}
+              </div>
+            </>
+          )}
+          <div className="mt-2"><FieldError errors={e?.items} /></div>
+        </section>
+
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
+          <Label htmlFor="order-notes" className="mb-3 text-[17px] font-bold">Notas</Label>
+          <Textarea id="order-notes" name="notes" rows={3} placeholder="Ej. dedicatoria, dirección, alergias" />
+        </section>
+      </div>
+
+      <aside className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-4 text-sm sm:p-6 lg:sticky lg:top-6">
+        <h2 className="mb-1 text-[17px] font-bold">Resumen</h2>
+        <div className="flex justify-between"><span className="text-muted-foreground">Productos</span><span>{lines.reduce((s, l) => s + l.quantity, 0)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatMoney(subtotal, currency)}</span></div>
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor="order-discount" className="font-normal text-muted-foreground">Descuento</Label>
+          <Input id="order-discount" inputMode="decimal" value={discount} onChange={(ev) => setDiscount(ev.target.value)} placeholder="0" className="w-28 text-right" aria-invalid={!!e?.discount || undefined} />
+        </div>
+        <FieldError errors={e?.discount} />
+        <div className="mt-1 flex items-baseline justify-between border-t border-border pt-3">
+          <span className="font-bold">Total</span>
+          <span className="text-2xl font-extrabold" data-testid="new-order-total">{formatMoney(total, currency)}</span>
+        </div>
+        <FormMessage state={state} />
+        <SubmitButton pending={pending} className="mt-2 w-full">Crear pedido</SubmitButton>
+        <Button asChild variant="ghost" className="w-full"><Link href="/orders">Cancelar</Link></Button>
+      </aside>
     </form>
   );
 }

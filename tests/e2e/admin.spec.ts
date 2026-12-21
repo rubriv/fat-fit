@@ -13,13 +13,13 @@ test("payments, invoice tracking, expenses, reports and dashboard", async ({ pag
   // typing a registered customer's exact name links it (no need to pick from the list)
   await page.getByRole("combobox", { name: "Cliente" }).fill("cafeteria luna");
   await expect(page.getByText("Cliente registrado")).toBeVisible();
-  await page.getByRole("button", { name: "Crear pedido" }).click();
-  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
-  const orderUrl = page.url();
-  const add = page.getByRole("form", { name: "Agregar al pedido" });
+  const add = page.getByRole("group", { name: "Agregar producto" });
   await add.getByLabel("Producto").selectOption({ label: "Galleta · Caja de 6 · $120.00" });
   await add.getByLabel("Cantidad").fill("2");
   await add.getByRole("button", { name: "Agregar" }).click();
+  await page.getByRole("button", { name: "Crear pedido" }).click();
+  await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
+  const orderUrl = page.url();
   await expect(page.getByTestId("order-total")).toHaveText("$240.00");
   await expect(page.getByTestId("order-balance")).toHaveText("$240.00");
 
