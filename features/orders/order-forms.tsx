@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, Pencil, Plus, StickyNote, Trash2, X } from "lucide-react";
+import { Check, Pencil, Plus, StickyNote, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFormAction } from "@/components/shared/use-form-action";
 import { useFormToast } from "@/components/shared/form-toast";
@@ -154,7 +154,7 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
               {lines.length ? (
                 <ul className="mb-4 divide-y divide-border rounded-xl border border-border" aria-label="Productos del pedido">
                   {lines.map((l) => (
-                    <li key={l.key} className={`flex items-center gap-2 py-2.5 pl-3 pr-1.5 sm:pl-4 ${editing === l.key ? "bg-primary-soft/50" : ""}`}>
+                    <li key={l.key} className={`flex items-center gap-2 py-2.5 pl-3 pr-1.5 sm:pl-4 ${editing === l.key ? "bg-accent shadow-[inset_3px_0_0_var(--ink)]" : ""}`}>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">{l.quantity} × {l.label}</p>
                         <p className="text-xs text-muted-foreground">{formatMoney(l.unit_price, currency)} c/u</p>
@@ -219,17 +219,18 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
                     <Input id="no-price" inputMode="decimal" value={price} onChange={(ev) => setPrice(ev.target.value)} />
                   </div>
                 </div>
-                <div className="space-y-2 sm:col-span-2">
+                <div className={`space-y-2 ${editing !== null ? "sm:col-span-3" : "sm:col-span-2"}`}>
                   <Label htmlFor="no-note">Nota <span className="font-medium text-muted-foreground">· opcional</span></Label>
                   <Input id="no-note" value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={300} placeholder="Ej. sin nuez, con moño rojo" />
                 </div>
                 {editing !== null ? (
-                  <div className="flex gap-2 sm:self-end">
-                    <Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label="Cancelar edición" title="Cancelar" onClick={resetEntry}><X /></Button>
-                    <Button type="button" className="flex-1 px-3" onClick={saveLine}><Check /> Guardar</Button>
+                  <div className="flex items-center justify-end gap-2 border-t border-border pt-3 sm:col-span-3">
+                    <span className="mr-auto text-[13px] text-muted-foreground">Editando producto</span>
+                    <Button type="button" variant="outline" onClick={resetEntry}>Cancelar</Button>
+                    <Button type="button" onClick={saveLine}><Check /> Guardar cambios</Button>
                   </div>
                 ) : (
-                  <Button type="button" variant="outline" className="sm:self-end" onClick={saveLine}><Plus /> Agregar</Button>
+                  <Button type="button" variant="outline" className="w-full sm:self-end" onClick={saveLine}><Plus /> Agregar</Button>
                 )}
                 {lineError ? <p className="text-xs text-destructive sm:col-span-3" role="alert">{lineError}</p> : null}
               </div>
