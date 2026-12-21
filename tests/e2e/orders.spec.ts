@@ -85,6 +85,8 @@ test("advance production, order from stock + production, deliver and cancel", as
   await page.getByRole("button", { name: "Crear pedido" }).click();
   await expect(page).toHaveURL(/\/orders\/[0-9a-f-]{36}$/);
   await expect(page.getByText("Doña Rosa").first()).toBeVisible();
+  // editing the order's details is tucked away on the detail page
+  await page.getByText("Editar datos del pedido").click();
   await expect(page.getByRole("combobox", { name: "Cliente" })).toHaveValue("Doña Rosa");
   await expect(page.getByTestId("order-total")).toHaveText("$120.00");
   await page.getByRole("button", { name: "Marcar como producido" }).click();
