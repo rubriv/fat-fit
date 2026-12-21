@@ -14,7 +14,7 @@ export function ListToolbar({
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <AutoSubmitForm className="flex min-w-0 grow basis-[26rem] items-center gap-2" role="search">
+      <AutoSubmitForm className="flex min-w-0 grow basis-[20rem] items-center gap-2" role="search">
         <div className="relative min-w-0 flex-1 sm:max-w-[360px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input name="q" defaultValue={params.q} placeholder={placeholder} className="pl-9" type="search" aria-label="Buscar" />

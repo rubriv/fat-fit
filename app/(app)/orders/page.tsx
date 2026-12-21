@@ -68,7 +68,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       {rows.length === 0 ? (
         <EmptyState icon={ClipboardList} title={filtered ? "Sin resultados" : "No hay pedidos por entregar"} description={filtered ? "Prueba con otro filtro." : "Captura un pedido para empezar."} />
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="whitespace-nowrap bg-subtle text-left text-xs text-muted-foreground">
               <tr>

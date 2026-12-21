@@ -30,16 +30,16 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
       {rows.length === 0 ? (
         <EmptyState icon={Wheat} title={params.q ? "Sin resultados" : "Aún no hay ingredientes"} description={params.q ? "Prueba con otra búsqueda." : "Da de alta harina, mantequilla, chocolate y también tus cajas y bolsas."} />
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="whitespace-nowrap bg-subtle text-left text-xs text-muted-foreground">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold sm:px-5">Nombre</th>
                 <th scope="col" className="hidden px-3 py-3 font-semibold lg:table-cell">Categoría</th>
                 <th scope="col" className="px-3 py-3 text-right font-semibold sm:pr-5 md:pr-3">Existencia</th>
-                <th scope="col" className="hidden px-3 py-3 text-right font-semibold md:table-cell">Mínimo</th>
-                <th scope="col" className="hidden px-3 py-3 text-right font-semibold md:table-cell">Costo ref.</th>
-                <th scope="col" className="hidden py-3 pl-3 pr-5 font-semibold md:table-cell">Estado</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-semibold md:table-cell md:pr-5 lg:pr-3">Mínimo</th>
+                <th scope="col" className="hidden px-3 py-3 text-right font-semibold lg:table-cell lg:pr-5 xl:pr-3">Costo ref.</th>
+                <th scope="col" className="hidden py-3 pl-3 pr-5 font-semibold xl:table-cell">Estado</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border border-t border-border">
@@ -62,9 +62,9 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
                         {status}
                       </span>
                     </td>
-                    <td className="hidden px-3 py-3 text-right text-muted-foreground md:table-cell">{min > 0 ? formatQty(min, r.base_unit) : "—"}</td>
-                    <td className="hidden px-3 py-3 text-right text-muted-foreground md:table-cell">{r.reference_unit_cost != null ? formatUnitCost(Number(r.reference_unit_cost), r.base_unit, business.currency) : "—"}</td>
-                    <td className="hidden py-3 pl-3 pr-5 md:table-cell"><ActiveDot active={r.is_active} /></td>
+                    <td className="hidden px-3 py-3 text-right text-muted-foreground md:table-cell md:pr-5 lg:pr-3">{min > 0 ? formatQty(min, r.base_unit) : "—"}</td>
+                    <td className="hidden px-3 py-3 text-right text-muted-foreground lg:table-cell lg:pr-5 xl:pr-3">{r.reference_unit_cost != null ? formatUnitCost(Number(r.reference_unit_cost), r.base_unit, business.currency) : "—"}</td>
+                    <td className="hidden py-3 pl-3 pr-5 xl:table-cell"><ActiveDot active={r.is_active} /></td>
                   </tr>
                 );
               })}
