@@ -25,7 +25,7 @@ export default function OnboardingPage() {
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <Card className="w-full max-w-md">
         <CardHeader>
-          <div className="mb-2 flex size-11 items-center justify-center rounded-xl bg-caramel text-white">
+          <div className="mb-2 flex size-11 items-center justify-center rounded-xl bg-primary text-white">
             <Store className="size-6" />
           </div>
           <CardTitle>Registra tu negocio</CardTitle>
