@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, Send, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Plus, Send, X } from "lucide-react";
 import { requireTenant } from "@/lib/tenant";
-import type { IdParams } from "@/lib/page-props";
+import type { IdParams, SearchParams } from "@/lib/page-props";
 import { getOrder, getProductionNeeds, listCustomerOptions, listVariantOptions } from "@/features/orders/queries";
 import { deliverOrder, removeOrderItem } from "@/features/orders/actions";
 import { AddOrderItemForm, CancelOrderDialog, OrderHeaderForm, ProduceOrderButton } from "@/features/orders/order-forms";
@@ -23,8 +23,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 export const metadata: Metadata = { title: "Pedido" };
 
-export default async function OrderPage({ params }: { params: IdParams }) {
+export default async function OrderPage({ params, searchParams }: { params: IdParams; searchParams: SearchParams }) {
   const { id } = await params;
+  const itemsFailed = (await searchParams).productos === "pendientes";
   const { business } = await requireTenant();
   const { order, items, totals, fulfillments } = await getOrder(business.id, id);
   const pending = order.status === "pending";
@@ -85,6 +86,11 @@ export default async function OrderPage({ params }: { params: IdParams }) {
       {pending && items.length === 0 ? (
         <p className="-mt-2 mb-4 text-[13px] text-muted-foreground">Agrega productos para poder marcarlo como producido.</p>
       ) : null}
+      {itemsFailed && items.length === 0 ? (
+        <p role="alert" className="mb-4 rounded-[10px] border border-[#f3e0b5] bg-warning-soft p-3 text-sm text-[#5c3b00]">
+          El pedido se creó, pero no se pudieron guardar sus productos. Agrégalos abajo.
+        </p>
+      ) : null}
       {order.status !== "cancelled" ? <OrderProgress status={order.status} /> : null}
       {order.status === "cancelled" ? (
         <p className="mb-4 rounded-[10px] bg-muted p-3 text-sm">
@@ -123,7 +129,18 @@ export default async function OrderPage({ params }: { params: IdParams }) {
                   })}
                 </ul>
               )}
-              {pending ? <div className="rounded-xl border border-border bg-subtle p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div> : null}
+              {pending ? (
+                items.length ? (
+                  <details className="group rounded-xl border border-border">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-ink-soft hover:text-foreground [&::-webkit-details-marker]:hidden">
+                      <Plus className="size-4" /> Agregar otro producto
+                    </summary>
+                    <div className="border-t border-border bg-subtle p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div>
+                  </details>
+                ) : (
+                  <div className="rounded-xl border border-border bg-subtle p-4"><AddOrderItemForm orderId={order.id} variants={variants} currency={cur} /></div>
+                )
+              ) : null}
             </CardContent>
           </Card>
 
@@ -245,18 +262,23 @@ export default async function OrderPage({ params }: { params: IdParams }) {
               {inv.invoice?.invoice_required ? <InvoiceFiles orderId={order.id} businessId={business.id} xmlUrl={inv.xmlUrl} pdfUrl={inv.pdfUrl} /> : null}
             </CardContent>
           </Card>
-          {pending || produced ? (
+          {order.notes ? (
             <Card>
-              <CardHeader>
-                <CardTitle>Datos del pedido</CardTitle>
-                {produced ? <CardDescription>Ya producido: solo cambian la entrega y las notas.</CardDescription> : null}
-              </CardHeader>
-              <CardContent>
-                <OrderHeaderForm id={order.id} customers={customers} late={produced} header={{ customer_id: order.customer_id, customer_name: order.customer_name, delivery_at: isoToZonedInput(order.delivery_at, tz), discount: Number(order.discount), notes: order.notes }} />
-              </CardContent>
+              <CardHeader><CardTitle>Notas</CardTitle></CardHeader>
+              <CardContent className="whitespace-pre-line text-sm">{order.notes}</CardContent>
             </Card>
-          ) : order.notes ? (
-            <Card><CardContent className="text-sm">{order.notes}</CardContent></Card>
+          ) : null}
+          {pending || produced ? (
+            <details className="group rounded-[14px] border border-border bg-card">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 p-4 text-sm font-semibold sm:px-5 [&::-webkit-details-marker]:hidden">
+                Editar datos del pedido
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="border-t border-border p-4 sm:p-5">
+                {produced ? <p className="mb-3 text-sm text-muted-foreground">Ya producido: solo cambian la entrega y las notas.</p> : null}
+                <OrderHeaderForm id={order.id} customers={customers} late={produced} header={{ customer_id: order.customer_id, customer_name: order.customer_name, delivery_at: isoToZonedInput(order.delivery_at, tz), discount: Number(order.discount), notes: order.notes }} />
+              </div>
+            </details>
           ) : null}
         </div>
       </div>

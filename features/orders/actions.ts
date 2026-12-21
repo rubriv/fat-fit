@@ -12,7 +12,7 @@ import { exactCustomer } from "@/lib/domain/customers";
 import { ilikePattern } from "@/lib/list-params";
 import type { TablesInsert } from "@/types/database";
 import type { FormState } from "@/components/shared/form-message";
-import { cancelOrderSchema, orderHeaderSchema, orderItemSchema, orderLateHeaderSchema } from "./schemas";
+import { cancelOrderSchema, newOrderItemsSchema, orderHeaderSchema, orderItemSchema, orderLateHeaderSchema } from "./schemas";
 
 const uuid = z.uuid();
 
@@ -43,10 +43,33 @@ function refresh(id: string) {
 
 export async function createOrder(_prev: FormState, formData: FormData): Promise<FormState> {
   const { business } = await requireTenant();
-  const parsed = orderHeaderSchema.safeParse(formToObject(formData));
-  if (!parsed.success) return invalid(parsed.error);
-  const d = parsed.data;
+  const raw = formToObject(formData);
+  const header = orderHeaderSchema.safeParse(raw);
+  const lines = newOrderItemsSchema.safeParse(raw.items);
+  if (!header.success || !lines.success) {
+    const fieldErrors = {
+      ...(header.success ? {} : invalid(header.error)?.fieldErrors),
+      ...(lines.success ? {} : { items: [lines.error.issues[0]?.message ?? "Revisa los productos"] }),
+    };
+    return { ok: false, message: "Revisa los campos marcados.", fieldErrors };
+  }
+  const d = header.data;
+  const items = lines.data;
   const supabase = await createClient();
+
+  // Check every line before creating anything: an order is never left half-captured.
+  const variantIds = [...new Set(items.map((i) => i.variant_id))];
+  const { data: variants } = await supabase
+    .from("product_variants")
+    .select("id, product:products!inner(is_active)")
+    .eq("business_id", business.id)
+    .eq("is_active", true)
+    .eq("product.is_active", true)
+    .in("id", variantIds);
+  if ((variants ?? []).length !== variantIds.length) {
+    return { ok: false, fieldErrors: { items: ["Un producto ya no está disponible. Quítalo y vuelve a agregarlo."] } };
+  }
+
   const customer = await resolveCustomer(supabase, business.id, d);
   const { data, error } = await supabase
     .from("orders")
@@ -55,8 +78,15 @@ export async function createOrder(_prev: FormState, formData: FormData): Promise
     .select("id")
     .single();
   if (error || !data) return { ok: false, message: orderError(error, "No se pudo crear el pedido.") };
+
+  // One insert for all lines: they go in together or not at all.
+  // product_id and units_per_variant are copied from the variant by a trigger.
+  const { error: itemsError } = await supabase
+    .from("order_items")
+    .insert(items.map((i) => ({ ...i, order_id: data.id, business_id: business.id })) as TablesInsert<"order_items">[]);
   revalidatePath("/orders");
-  redirect(`/orders/${data.id}`);
+  revalidatePath("/dashboard");
+  redirect(itemsError ? `/orders/${data.id}?productos=pendientes` : `/orders/${data.id}`);
 }
 
 export async function updateOrder(id: string, late: boolean, _prev: FormState, formData: FormData): Promise<FormState> {
