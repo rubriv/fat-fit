@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, Plus, Send, StickyNote, Trash2 } from "lucide-react";
-import { requireTenant } from "@/lib/tenant";
+import { canManageBusiness, requireTenant } from "@/lib/tenant";
 import type { IdParams, SearchParams } from "@/lib/page-props";
 import { getOrder, getProductionNeeds, listCustomerOptions, listVariantOptions } from "@/features/orders/queries";
 import { deliverOrder, removeOrderItem } from "@/features/orders/actions";
@@ -26,7 +26,8 @@ export const metadata: Metadata = { title: "Pedido" };
 export default async function OrderPage({ params, searchParams }: { params: IdParams; searchParams: SearchParams }) {
   const { id } = await params;
   const itemsFailed = (await searchParams).productos === "pendientes";
-  const { business } = await requireTenant();
+  const { business, role } = await requireTenant();
+  const isManager = canManageBusiness(role);
   const { order, items, totals, fulfillments } = await getOrder(business.id, id);
   const pending = order.status === "pending";
   const produced = order.status === "produced";
@@ -77,7 +78,7 @@ export default async function OrderPage({ params, searchParams }: { params: IdPa
             </Button>
           ) : null}
           {pending || produced ? <CancelOrderDialog orderId={order.id} produced={produced} usedStock={usedStock} producedBatches={hasBatches} /> : null}
-          {pending ? <ProduceOrderButton orderId={order.id} canUseStock={(needs?.products ?? []).some((p) => p.fromStock > 0)} blocked={items.length === 0 || short.length > 0} /> : null}
+          {pending ? <ProduceOrderButton orderId={order.id} canUseStock={(needs?.products ?? []).some((p) => p.fromStock > 0)} blocked={items.length === 0} shortages={short.map((s) => ({ name: s.name, missing: formatQty(s.shortage, s.unit) }))} canGoNegative={business.allow_negative_stock && isManager} isManager={isManager} /> : null}
           {produced ? (
             <ConfirmAction action={deliverOrder.bind(null, order.id)} title="¿Marcar como entregado?" description="El cobro se registra aparte; puedes tener pedidos entregados con saldo pendiente." confirmLabel="Entregado" triggerLabel="Marcar como entregado" variant="default" />
           ) : null}
@@ -174,7 +175,7 @@ export default async function OrderPage({ params, searchParams }: { params: IdPa
                     </tbody>
                   </table>
                 ) : null}
-                {short.length ? <p className="rounded-[10px] bg-destructive-soft p-3 text-destructive">No alcanza: {short.map((s) => s.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
+                {short.length ? <p className="rounded-[10px] border border-[#f3e0b5] bg-warning-soft p-3 text-[#5c3b00]"><strong>No alcanza:</strong> {short.map((s) => s.name).join(", ")}. {business.allow_negative_stock && isManager ? "Puedes producirlo de todos modos; esos insumos quedarán en negativo." : null} <Link className="font-semibold underline" href="/purchases/new">Registra una compra</Link>.</p> : null}
               </CardContent>
             </Card>
           ) : null}
