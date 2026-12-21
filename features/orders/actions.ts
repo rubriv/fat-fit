@@ -125,15 +125,17 @@ export async function removeOrderItem(orderId: string, itemId: string): Promise<
   return { ok: true, message: "Quitado del pedido." };
 }
 
-export async function produceOrder(orderId: string, useStock: boolean): Promise<FormState> {
+export async function produceOrder(orderId: string, useStock: boolean, allowNegative = false): Promise<FormState> {
   await requireTenant();
   const supabase = await createClient();
-  const { error } = await supabase.schema("app").rpc("produce_order", { p_order: orderId, p_use_stock: useStock });
+  // allowNegative is only honored by the database for owners/admins of a business
+  // with "Permitir inventario negativo" on; otherwise it refuses as before.
+  const { error } = await supabase.schema("app").rpc("produce_order", { p_order: orderId, p_use_stock: useStock, p_allow_negative: allowNegative });
   if (error) return { ok: false, message: orderError(error, "No se pudo producir el pedido.") };
   refresh(orderId);
   revalidatePath("/production");
   revalidatePath("/inventory");
-  return { ok: true, message: "Pedido producido. El inventario se descontó." };
+  return { ok: true, message: allowNegative ? "Pedido producido. Algunos insumos quedaron en negativo." : "Pedido producido. El inventario se descontó." };
 }
 
 export async function deliverOrder(orderId: string): Promise<FormState> {

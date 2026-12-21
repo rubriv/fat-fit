@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { Check, Pencil, Plus, StickyNote, Trash2 } from "lucide-react";
+import { AlertTriangle, Check, Pencil, Plus, StickyNote, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useFormAction } from "@/components/shared/use-form-action";
 import { useFormToast } from "@/components/shared/form-toast";
@@ -348,9 +348,24 @@ export function AddOrderItemForm({ orderId, variants, currency }: { orderId: str
   );
 }
 
-export function ProduceOrderButton({ orderId, canUseStock, blocked }: { orderId: string; canUseStock: boolean; blocked: boolean }) {
+/**
+ * Produce an order. When ingredients are short it still opens, warns, and — if the
+ * business allows negative inventory and the user may authorize it — produces anyway.
+ */
+export function ProduceOrderButton({
+  orderId, canUseStock, blocked, shortages = [], canGoNegative = false, isManager = false,
+}: {
+  orderId: string;
+  canUseStock: boolean;
+  blocked: boolean;
+  shortages?: { name: string; missing: string }[];
+  canGoNegative?: boolean;
+  isManager?: boolean;
+}) {
   const [useStock, setUseStock] = useState(true);
   const [pending, start] = useTransition();
+  const short = shortages.length > 0;
+  const allowed = !short || canGoNegative;
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -361,6 +376,22 @@ export function ProduceOrderButton({ orderId, canUseStock, blocked }: { orderId:
         <AlertDialogDescription>
           Se descuentan del inventario los ingredientes y empaques. Si después se cancela, podrás decidir si regresan.
         </AlertDialogDescription>
+        {short ? (
+          <div role="alert" className="space-y-2 rounded-xl border border-[#f3e0b5] bg-warning-soft p-3 text-sm text-[#5c3b00]">
+            <p className="flex items-center gap-2 font-bold"><AlertTriangle className="size-4 shrink-0" /> No alcanzan los ingredientes</p>
+            <ul className="space-y-0.5 text-[13px]">
+              {shortages.slice(0, 6).map((s) => <li key={s.name}>{s.name}: faltan {s.missing}</li>)}
+              {shortages.length > 6 ? <li>y {shortages.length - 6} más</li> : null}
+            </ul>
+            <p className="text-[13px]">
+              {canGoNegative
+                ? "Si lo produces de todos modos, esos insumos quedan en negativo hasta que registres la compra."
+                : isManager
+                  ? <>Para producirlo así, activa “Permitir inventario negativo” en <Link href="/settings" className="font-semibold underline">Ajustes</Link>.</>
+                  : "Pide al dueño que lo autorice o registra primero la compra."}
+            </p>
+          </div>
+        ) : null}
         {canUseStock ? (
           <label className="flex items-start gap-2 rounded-xl border border-border p-3 text-sm">
             <input type="checkbox" className="mt-0.5 size-4" checked={useStock} onChange={(e) => setUseStock(e.target.checked)} />
@@ -369,16 +400,18 @@ export function ProduceOrderButton({ orderId, canUseStock, blocked }: { orderId:
         ) : null}
         <AlertDialogFooter>
           <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() =>
-              start(async () => {
-                const res = await produceOrder(orderId, canUseStock && useStock);
-                if (res?.message) (res.ok ? toast.success : toast.error)(res.message);
-              })
-            }
-          >
-            Producir
-          </AlertDialogAction>
+          {allowed ? (
+            <AlertDialogAction
+              onClick={() =>
+                start(async () => {
+                  const res = await produceOrder(orderId, canUseStock && useStock, short);
+                  if (res?.message) (res.ok ? toast.success : toast.error)(res.message);
+                })
+              }
+            >
+              {short ? "Producir de todos modos" : "Producir"}
+            </AlertDialogAction>
+          ) : null}
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
