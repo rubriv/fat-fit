@@ -120,7 +120,7 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
 
   const e = state?.fieldErrors;
   return (
-    <form {...form} className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]" noValidate>
+    <form {...form} className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]" noValidate>
       <input type="hidden" name="items" value={itemsJson} />
       <input type="hidden" name="discount" value={discount} />
       <div className="flex min-w-0 flex-col gap-4">
@@ -182,10 +182,11 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
                   ))}
                 </ul>
               ) : null}
+              <div className="@container">
               <div
                 role="group"
                 aria-label={editing !== null ? "Editar producto" : "Agregar producto"}
-                className="grid gap-3 rounded-xl border border-dashed border-[#d9d2ca] bg-subtle p-3 sm:grid-cols-[minmax(0,1fr)_5.5rem_7.5rem] sm:items-end sm:p-4"
+                className="grid gap-3 rounded-xl border border-dashed border-[#d9d2ca] bg-subtle p-3 @lg:grid-cols-[minmax(0,1fr)_5.5rem_7.5rem] @lg:items-end @lg:p-4"
                 onKeyDown={(ev) => {
                   if (ev.key === "Enter" && ev.target instanceof HTMLInputElement) {
                     ev.preventDefault();
@@ -209,7 +210,7 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
                     {variants.map((v) => <option key={v.id} value={v.id}>{v.label} · {formatMoney(v.price, currency)}</option>)}
                   </NativeSelect>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:contents">
+                <div className="grid grid-cols-2 gap-3 @lg:contents">
                   <div className="space-y-2">
                     <Label htmlFor="no-qty">Cantidad</Label>
                     <Input id="no-qty" inputMode="decimal" value={qty} onChange={(ev) => setQty(ev.target.value)} />
@@ -219,20 +220,21 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
                     <Input id="no-price" inputMode="decimal" value={price} onChange={(ev) => setPrice(ev.target.value)} />
                   </div>
                 </div>
-                <div className={`space-y-2 ${editing !== null ? "sm:col-span-3" : "sm:col-span-2"}`}>
+                <div className={`space-y-2 ${editing !== null ? "@lg:col-span-3" : "@lg:col-span-2"}`}>
                   <Label htmlFor="no-note">Nota <span className="font-medium text-muted-foreground">· opcional</span></Label>
                   <Input id="no-note" value={note} onChange={(ev) => setNote(ev.target.value)} maxLength={300} placeholder="Ej. sin nuez, con moño rojo" />
                 </div>
                 {editing !== null ? (
-                  <div className="flex items-center justify-end gap-2 border-t border-border pt-3 sm:col-span-3">
-                    <span className="mr-auto text-[13px] text-muted-foreground">Editando producto</span>
+                  <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3 @lg:col-span-3">
+                    <span className="mr-auto hidden text-[13px] text-muted-foreground @md:inline">Editando producto</span>
                     <Button type="button" variant="outline" onClick={resetEntry}>Cancelar</Button>
                     <Button type="button" onClick={saveLine}><Check /> Guardar cambios</Button>
                   </div>
                 ) : (
-                  <Button type="button" variant="outline" className="w-full sm:self-end" onClick={saveLine}><Plus /> Agregar</Button>
+                  <Button type="button" variant="outline" className="w-full @lg:self-end" onClick={saveLine}><Plus /> Agregar</Button>
                 )}
-                {lineError ? <p className="text-xs text-destructive sm:col-span-3" role="alert">{lineError}</p> : null}
+                {lineError ? <p className="text-xs text-destructive @lg:col-span-3" role="alert">{lineError}</p> : null}
+              </div>
               </div>
             </>
           )}
@@ -245,7 +247,7 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
         </section>
       </div>
 
-      <aside className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-4 text-sm sm:p-6 lg:sticky lg:top-6">
+      <aside className="flex flex-col gap-3 rounded-[14px] border border-border bg-card p-4 text-sm sm:p-6 xl:sticky xl:top-6">
         <h2 className="mb-1 text-[17px] font-bold">Resumen</h2>
         <div className="flex justify-between"><span className="text-muted-foreground">Productos</span><span>{lines.reduce((s, l) => s + l.quantity, 0)}</span></div>
         <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatMoney(subtotal, currency)}</span></div>
