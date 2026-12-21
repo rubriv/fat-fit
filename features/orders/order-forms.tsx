@@ -99,8 +99,8 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
       <input type="hidden" name="items" value={itemsJson} />
       <input type="hidden" name="discount" value={discount} />
       <div className="flex min-w-0 flex-col gap-4">
-        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6" aria-labelledby="no-customer">
-          <h2 id="no-customer" className="mb-4 text-[17px] font-bold">Cliente y entrega</h2>
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
+          <h2 className="mb-4 text-[17px] font-bold">Cliente y entrega</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="customer_name">Cliente</Label>
@@ -118,8 +118,8 @@ export function NewOrderForm({ customers, variants, currency }: { customers: { i
           </div>
         </section>
 
-        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6" aria-labelledby="no-products">
-          <h2 id="no-products" className="mb-4 text-[17px] font-bold">Productos</h2>
+        <section className="rounded-[14px] border border-border bg-card p-4 sm:p-6">
+          <h2 className="mb-4 text-[17px] font-bold">Productos</h2>
           {variants.length === 0 ? (
             <p className="rounded-[10px] bg-subtle p-4 text-sm leading-relaxed text-muted-foreground">
               Tus productos aún no tienen presentaciones con precio. <Link className="font-semibold text-primary-ink underline" href="/products">Agrega una en Productos</Link> para poder venderlos.
