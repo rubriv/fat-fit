@@ -89,3 +89,9 @@
 /* iPhone safe areas for the standalone PWA */
 .pb-safe { padding-bottom: env(safe-area-inset-bottom); }
 .pt-safe { padding-top: env(safe-area-inset-top); }
+
+/* Thin progress bar shown over a list while its filters load */
+@keyframes list-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}

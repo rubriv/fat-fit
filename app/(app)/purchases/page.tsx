@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Compras" };
 
@@ -39,6 +40,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Se
           </NativeSelect>
         </div>
       </ListToolbar>
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={ShoppingCart} title={filtered ? "Sin resultados" : "Aún no hay compras"} description={filtered ? "Prueba con otro filtro." : "Registra tu primera compra para tener inventario y costos reales."} />
       ) : (
@@ -58,6 +60,7 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Se
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/purchases" extra={state !== "all" ? { state } : undefined} />
+      </PendingResults>
     </>
   );
 }

@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ActiveBadge } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Clientes" };
 
@@ -23,6 +24,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
     <>
       <PageHeader title="Clientes" description="Contacto y datos fiscales para facturar." />
       <ListToolbar params={params} placeholder="Buscar por nombre, teléfono o correo…" newHref="/customers/new" newLabel="Nuevo cliente" />
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={Users} title={params.q ? "Sin resultados" : "Aún no hay clientes"} description={params.q ? "Prueba con otra búsqueda." : "Registra a tus clientes para asignarles pedidos y facturas."} />
       ) : (
@@ -45,6 +47,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/customers" />
+      </PendingResults>
     </>
   );
 }

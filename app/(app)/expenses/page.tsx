@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Gastos" };
 
@@ -38,6 +39,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Sea
             </div>
             <p className="ml-auto text-sm text-muted-foreground">Total del mes: <strong data-testid="expenses-total">{formatMoney(total, cur)}</strong></p>
           </AutoSubmitForm>
+          <PendingResults>
           {rows.length === 0 ? (
             <EmptyState icon={Receipt} title="Sin gastos este mes" description="Registra tus gastos para ver tu utilidad real en Reportes." />
           ) : (
@@ -60,6 +62,7 @@ export default async function ExpensesPage({ searchParams }: { searchParams: Sea
               ))}
             </Card>
           )}
+          </PendingResults>
         </div>
         <div className="space-y-4">
           <Card>

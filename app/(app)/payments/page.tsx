@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Pagos" };
 
@@ -42,6 +43,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
               </NativeSelect>
             </div>
           </AutoSubmitForm>
+          <PendingResults>
           {rows.length === 0 ? (
             <EmptyState icon={Wallet} title="Aún no hay pagos" description="Los pagos se registran desde cada pedido." />
           ) : (
@@ -61,6 +63,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
             </Card>
           )}
           <Pagination params={params} total={total} basePath="/payments" extra={method !== "all" ? { method } : undefined} />
+          </PendingResults>
         </div>
         <Card className="h-fit">
           <CardHeader><CardTitle>Por cobrar · {formatMoney(owed, cur)}</CardTitle></CardHeader>

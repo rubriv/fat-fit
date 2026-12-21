@@ -12,6 +12,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActiveDot } from "@/components/shared/status-badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Productos" };
 
@@ -23,6 +24,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
     <>
       <PageHeader title="Productos" description="Lo que horneas y cómo lo vendes." />
       <ListToolbar params={params} placeholder="Buscar producto…" newHref="/products/new" newLabel="Nuevo producto" />
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={Cookie} title={params.q ? "Sin resultados" : "Aún no hay productos"} description={params.q ? "Prueba con otra búsqueda." : "Crea tu primera galleta y sus presentaciones (cajas de 6, 12, 24)."} />
       ) : (
@@ -55,6 +57,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         </div>
       )}
       <Pagination params={params} total={total} basePath="/products" />
+      </PendingResults>
     </>
   );
 }

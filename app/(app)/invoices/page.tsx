@@ -15,6 +15,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { AutoSubmitForm } from "@/components/shared/auto-submit-form";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Facturas" };
 
@@ -37,6 +38,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
           </NativeSelect>
         </div>
       </AutoSubmitForm>
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={FileText} title={state === "pending" ? "Nada por facturar" : "Sin resultados"} description="Marca en el pedido cuando el cliente pida factura." />
       ) : (
@@ -61,6 +63,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Sea
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/invoices" extra={state !== "pending" ? { state } : undefined} />
+      </PendingResults>
     </>
   );
 }

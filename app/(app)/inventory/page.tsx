@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Inventario" };
 
@@ -80,6 +81,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Se
         </div>
       </ListToolbar>
 
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={Boxes} title={params.q || filter !== "all" ? "Sin resultados" : "Aún no hay ingredientes"} description={params.q || filter !== "all" ? "Prueba con otro filtro." : "Da de alta ingredientes y registra una compra para tener existencias."} />
       ) : (
@@ -99,6 +101,7 @@ export default async function InventoryPage({ searchParams }: { searchParams: Se
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/inventory" extra={filter !== "all" ? { show: filter } : undefined} />
+      </PendingResults>
     </>
   );
 }

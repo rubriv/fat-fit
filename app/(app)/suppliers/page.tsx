@@ -11,6 +11,7 @@ import { Pagination } from "@/components/shared/pagination";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ActiveBadge } from "@/components/shared/status-badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Proveedores" };
 
@@ -22,6 +23,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
     <>
       <PageHeader title="Proveedores" description="A quién le compras y a qué precio." />
       <ListToolbar params={params} placeholder="Buscar proveedor…" newHref="/suppliers/new" newLabel="Nuevo proveedor" />
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={Truck} title={params.q ? "Sin resultados" : "Aún no hay proveedores"} description={params.q ? "Prueba con otra búsqueda." : "Registra tus proveedores para comparar precios por ingrediente."} />
       ) : (
@@ -38,6 +40,7 @@ export default async function SuppliersPage({ searchParams }: { searchParams: Se
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/suppliers" />
+      </PendingResults>
     </>
   );
 }

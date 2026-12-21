@@ -5,6 +5,7 @@ import { requireTenant } from "@/lib/tenant";
 import { signOut } from "@/app/(auth)/actions";
 import { BottomNav, BottomNavView, SidebarAccountNav, SidebarAccountNavView, SidebarNav, SidebarNavView } from "@/components/layout/nav-links";
 import { BusinessSwitcher } from "@/components/layout/business-switcher";
+import { ListTransitionProvider } from "@/components/shared/list-transition";
 import Loading from "./loading";
 
 // The shell (navigation) is static and prerendered; everything that reads the
@@ -59,7 +60,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Suspense>
         </header>
         <main className="mx-auto w-full max-w-[1200px] flex-1 px-4 pb-32 pt-4 md:px-10 md:pb-12 md:pt-8">
-          <Suspense fallback={<Loading />}>{children}</Suspense>
+          <ListTransitionProvider>
+            <Suspense fallback={<Loading />}>{children}</Suspense>
+          </ListTransitionProvider>
         </main>
       </div>
       <Suspense fallback={<BottomNavView />}>

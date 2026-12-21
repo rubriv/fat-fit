@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Pedidos" };
 
@@ -65,6 +66,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       <ListToolbar params={params} placeholder="Buscar cliente o #pedido…" showStatus={false}>
         {state !== "open" ? <input type="hidden" name="state" value={state} /> : null}
       </ListToolbar>
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={ClipboardList} title={filtered ? "Sin resultados" : "No hay pedidos por entregar"} description={filtered ? "Prueba con otro filtro." : "Captura un pedido para empezar."} />
       ) : (
@@ -113,6 +115,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/orders" extra={state !== "open" ? { state } : undefined} />
+      </PendingResults>
     </>
   );
 }

@@ -15,6 +15,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { ActiveDot } from "@/components/shared/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { PendingResults } from "@/components/shared/list-transition";
 
 export const metadata: Metadata = { title: "Ingredientes" };
 
@@ -27,6 +28,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
     <>
       <PageHeader title="Ingredientes y empaques" description="Insumos con su unidad, existencia y costo de referencia." />
       <ListToolbar params={params} placeholder="Buscar ingrediente…" newHref="/ingredients/new" newLabel="Nuevo ingrediente" />
+      <PendingResults>
       {rows.length === 0 ? (
         <EmptyState icon={Wheat} title={params.q ? "Sin resultados" : "Aún no hay ingredientes"} description={params.q ? "Prueba con otra búsqueda." : "Da de alta harina, mantequilla, chocolate y también tus cajas y bolsas."} />
       ) : (
@@ -73,6 +75,7 @@ export default async function IngredientsPage({ searchParams }: { searchParams: 
         </Card>
       )}
       <Pagination params={params} total={total} basePath="/ingredients" />
+      </PendingResults>
     </>
   );
 }
