@@ -6,7 +6,7 @@ export function EmptyState({
 }: { icon: LucideIcon; title: string; description?: string; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex flex-col items-center justify-center gap-3 rounded-[14px] border border-border bg-card px-6 py-10 text-center", className)}>
-      <div className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary">
+      <div className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-ink-soft">
         <Icon className="size-5" strokeWidth={1.9} />
       </div>
       <div className="space-y-1">

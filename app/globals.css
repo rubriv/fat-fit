@@ -1,21 +1,21 @@
 @import "tailwindcss";
 
-/* FatFit — warm neutrals, near-black ink, one strawberry accent. 40px controls, 14px cards, 1px borders. */
+/* FatFit — warm neutrals and ink. Main actions and the logo are ink; red is reserved for danger and errors. 40px controls, 14px cards, 1px borders. */
 :root {
   --radius: 0.875rem;
   --background: #f7f5f2;      /* warm off-white */
   --foreground: #1a1714;      /* ink */
   --card: #ffffff;
   --card-foreground: #1a1714;
-  --primary: #c2333b;         /* strawberry (AA on white) */
+  --primary: #1a1714;         /* ink: main actions */
   --primary-foreground: #ffffff;
-  --primary-soft: #fbedec;
-  --primary-ink: #a8262e;     /* brand text on soft backgrounds */
+  --primary-soft: #efeae4;    /* selected / active surfaces */
+  --primary-ink: #1a1714;     /* text on primary-soft, links */
   --secondary: #f0ede9;
   --secondary-foreground: #1a1714;
   --accent: #f3efea;
   --accent-foreground: #1a1714;
-  --caramel: #c2333b;
+  --caramel: #1a1714;         /* legacy alias of ink; red is only --destructive */
   --ink: #1a1714;
   --ink-soft: #3d3833;
   --success: #1c6b3c;
@@ -29,7 +29,7 @@
   --subtle: #faf8f6;          /* table headers, footers */
   --border: #e9e4de;
   --input: #e2dcd5;
-  --ring: #c2333b;
+  --ring: #1a1714;
   --destructive: #b42318;
   --destructive-soft: #fdecec;
   --sidebar: #fbfaf8;

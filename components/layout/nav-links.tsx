@@ -69,7 +69,7 @@ function SidebarLink({ item, active }: { item: NavItem; active: boolean }) {
       aria-current={active ? "page" : undefined}
       className={cn(base, active ? "bg-primary-soft font-bold text-primary-ink" : "font-medium text-ink-soft hover:bg-accent")}
     >
-      <Icon className={cn("size-[18px]", active ? "text-primary" : "text-muted-foreground")} strokeWidth={1.9} />
+      <Icon className={cn("size-[18px]", active ? "text-foreground" : "text-muted-foreground")} strokeWidth={active ? 2.1 : 1.9} />
       {item.label}
     </Link>
   );
@@ -94,18 +94,18 @@ export function BottomNavView({ pathname = "" }: { pathname?: string }) {
           const active = isActive(pathname, item.href);
           const cls = cn(
             "flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold",
-            active ? "text-primary-ink" : enabled ? "text-ink-soft" : "text-muted-foreground",
+            active ? "font-bold text-foreground" : enabled ? "text-muted-foreground" : "text-muted-foreground/60",
           );
           return (
             <li key={item.href}>
               {enabled ? (
                 <Link href={item.href} className={cls} aria-current={active ? "page" : undefined}>
-                  <Icon className={cn("size-[22px]", active ? "text-primary" : undefined)} strokeWidth={active ? 2.2 : 1.8} />
+                  <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", active ? "bg-primary-soft" : undefined)}><Icon className="size-[22px]" strokeWidth={active ? 2.2 : 1.8} /></span>
                   {item.label}
                 </Link>
               ) : (
                 <span className={cls} aria-disabled="true">
-                  <Icon className="size-6" />
+                  <span className="flex h-7 w-12 items-center justify-center"><Icon className="size-[22px]" strokeWidth={1.8} /></span>
                   {item.label}
                 </span>
               )}
@@ -113,8 +113,8 @@ export function BottomNavView({ pathname = "" }: { pathname?: string }) {
           );
         })}
         <li>
-          <Link href="/more" className={cn("flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold", moreActive ? "text-primary-ink" : "text-ink-soft")}>
-            <MoreHorizontal className="size-[22px]" strokeWidth={1.8} />
+          <Link href="/more" className={cn("flex flex-col items-center gap-1 pb-2 pt-2.5 text-[11px] font-semibold", moreActive ? "font-bold text-foreground" : "text-muted-foreground")}>
+            <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", moreActive ? "bg-primary-soft" : undefined)}><MoreHorizontal className="size-[22px]" strokeWidth={1.8} /></span>
             Más
           </Link>
         </li>

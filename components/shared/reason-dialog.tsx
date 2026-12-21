@@ -37,7 +37,7 @@ export function ReasonDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline">{trigger}</Button>
+        <Button variant={destructive ? "danger" : "outline"}>{trigger}</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogTitle>{title}</DialogTitle>
@@ -69,7 +69,7 @@ export function ReasonDialog({
           )}
           <DialogFooter>
             <DialogClose asChild><Button type="button" variant="outline">Volver</Button></DialogClose>
-            <SubmitButton pending={pending} className={destructive ? "bg-destructive hover:bg-destructive/90" : undefined}>{submitLabel}</SubmitButton>
+            <SubmitButton pending={pending} variant={destructive ? "destructive" : "default"}>{submitLabel}</SubmitButton>
           </DialogFooter>
         </form>
       </DialogContent>

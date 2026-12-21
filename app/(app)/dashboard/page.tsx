@@ -83,10 +83,10 @@ export default async function DashboardPage() {
               <h2 id="upcoming-title" className="text-[17px] font-bold">Próximas entregas</h2>
               {upcoming.length ? <span className="rounded-full bg-muted px-2 text-xs font-bold leading-5 text-ink-soft">{upcoming.length}</span> : null}
             </div>
-            <Link href="/orders" className="text-sm font-semibold text-primary-ink hover:underline">Ver todos</Link>
+            <Link href="/orders" className="text-sm font-semibold underline-offset-4 hover:underline">Ver todos</Link>
           </div>
           {upcoming.length === 0 ? (
-            <p className="border-t border-border px-4 py-5 text-sm text-muted-foreground sm:px-5">No hay entregas en los próximos 7 días. <Link className="font-semibold text-primary-ink" href="/orders/new">Captura un pedido</Link>.</p>
+            <p className="border-t border-border px-4 py-5 text-sm text-muted-foreground sm:px-5">No hay entregas en los próximos 7 días. <Link className="font-semibold text-foreground underline underline-offset-4" href="/orders/new">Captura un pedido</Link>.</p>
           ) : (
             <ul className="divide-y divide-border border-t border-border" aria-label="Por entregar">
               {upcoming.map((o, idx) => {
@@ -162,7 +162,7 @@ export default async function DashboardPage() {
       </div>
       <Link
         href="/orders/new"
-        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-[52px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-white shadow-[0_6px_16px_rgba(194,51,59,0.28)] md:hidden"
+        className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 flex h-[52px] items-center gap-2 rounded-full bg-primary px-5 text-[15px] font-bold text-white shadow-[0_6px_16px_rgba(26,23,20,0.25)] md:hidden"
       >
         <Plus className="size-[18px]" strokeWidth={2.6} /> Nuevo pedido
       </Link>

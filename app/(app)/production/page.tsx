@@ -84,7 +84,7 @@ export default async function ProductionPage({ searchParams }: { searchParams: S
                   </tbody>
                 </table>
                 {short.length ? (
-                  <p className="rounded-xl bg-primary-soft p-3 text-sm text-destructive">
+                  <p className="rounded-xl bg-destructive-soft p-3 text-sm text-destructive">
                     No alcanza: {short.map((r) => r.name).join(", ")}. <Link className="underline" href="/purchases/new">Registra una compra</Link> o ajusta la cantidad.
                   </p>
                 ) : (
